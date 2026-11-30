@@ -2,7 +2,10 @@ import type { PublicPageContext } from "emdash";
 
 const SNIPPET_DIRECTIVES = "max-snippet:-1, max-image-preview:large, max-video-preview:-1";
 
-const NOINDEX_PATHS = new Set(["/search"]);
+// Matches /search plus the locale-prefixed forms (/en/search, /ar/search).
+const NOINDEX_PATH = /^(?:\/(?:ar|en))?\/search\/?$/;
+
+export const isNoindexPath = (path: string): boolean => NOINDEX_PATH.test(path);
 
 /**
  * Generate meta robots value.
@@ -20,7 +23,7 @@ export function generateRobots(page: PublicPageContext): string | null {
   // Check for noindex: explicit setting or known noindex paths
   const explicitRobots = page.seo?.robots || "";
   const isNoindex =
-    explicitRobots.includes("noindex") || NOINDEX_PATHS.has(path);
+    explicitRobots.includes("noindex") || isNoindexPath(path);
 
   if (isNoindex) {
     return `noindex, follow, ${SNIPPET_DIRECTIVES}`;
