@@ -1,6 +1,7 @@
 import type { PublicPageContext } from "emdash";
-import { isNoindexPath } from "./robots.js";
 import { buildPageUrl } from "./urls.js";
+
+const NOINDEX_PATHS = new Set(["/search"]);
 
 /**
  * Generate canonical URL.
@@ -26,7 +27,7 @@ export async function generateCanonical(
   // No canonical for 404 or noindex pages
   if (path === "/404") return null;
   if (page.seo?.robots?.includes("noindex")) return null;
-  if (isNoindexPath(path)) return null;
+  if (NOINDEX_PATHS.has(path)) return null;
 
   // User override
   if (page.canonical) return page.canonical;
