@@ -37,6 +37,10 @@ const mediaFromUrlEntrypoint = fileURLToPath(
 	new URL("./src/plugins/media-from-url/runtime.ts", import.meta.url),
 ).replaceAll("\\", "/");
 
+const mediaUploadFromUrlEntrypoint = fileURLToPath(
+	new URL("./src/plugins/media-upload-from-url/index.ts", import.meta.url),
+).replaceAll("\\", "/");
+
 
 export default defineConfig({
 	// EmDash reads this block for its locale list and default locale. Without it
@@ -155,6 +159,13 @@ export default defineConfig({
 				},
 				rssAggregatorPlugin(),
 			aiModerationPlugin(),
+				{
+					id: "media-upload-from-url",
+					version: "0.1.0",
+					format: "native",
+					entrypoint: mediaUploadFromUrlEntrypoint,
+					capabilities: ["media:write"],
+				},
 				{
 					id: "emdash-inbox",
 					version: "0.7.0",
