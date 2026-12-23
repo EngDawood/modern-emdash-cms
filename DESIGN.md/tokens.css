@@ -1,0 +1,101 @@
+/* Dawood sites — design tokens. Source of truth: DESIGN.md in this folder.
+   Paper (light) is the default; [data-mode="ink"] flips a page/section. */
+
+:root {
+  /* Color */
+  --ink: #141210;
+  --ink-2: #1e1b17;
+  --paper: #f7f2e7;
+  --paper-2: #efe7d6;
+  --line: #d8cdb6;
+  --line-dark: #37322b;
+  --muted: #6e6455;
+  --muted-dark: #a79b87;
+  --accent: #1d4ed8;
+  --accent-soft: #b9d6f2;
+  --rust: #b44a22;
+  --ok: #1e7a46;
+
+  /* Semantic (paper mode) */
+  --bg: var(--paper);
+  --surface: var(--paper-2);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --rule: var(--line);
+  --action: var(--accent);
+  --pill-bg: var(--ink);
+  --pill-text: var(--paper);
+
+  /* Type */
+  --font-display: "Noto Naskh Arabic", "Amiri", serif;
+  --font-ui: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-meta: 0.8125rem;   /* 13px */
+  --text-body: 1.125rem;    /* 18px */
+  --text-row: 1.1875rem;    /* 19px index-row title */
+  --text-h2: clamp(1.5rem, 3.5vw, 2rem);
+  --text-h1: clamp(2.125rem, 6vw, 3.5rem);
+  --text-masthead: clamp(1.75rem, 5vw, 2.5rem);
+  --leading-body: 1.9;
+  --leading-head: 1.35;
+  --measure: 68ch;
+
+  /* Space & shape */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --gutter: clamp(1rem, 5vw, 3rem);
+  --radius-card: 16px;      /* product cards only */
+  --radius-pill: 999px;
+  --rule-style: 1px dashed var(--rule);
+}
+
+[data-mode="ink"] {
+  --bg: var(--ink);
+  --surface: var(--ink-2);
+  --text: var(--paper);
+  --text-muted: var(--muted-dark);
+  --rule: var(--line-dark);
+  --action: var(--accent-soft);
+  --pill-bg: var(--accent-soft);
+  --pill-text: var(--ink);
+}
+
+/* Base rules every site inherits */
+html { overflow-x: clip; }
+body {
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+h1, h2, .masthead { font-family: var(--font-display); line-height: var(--leading-head); }
+.meta { font-size: var(--text-meta); color: var(--text-muted); font-weight: 500; }
+.mono, code, kbd { font-family: var(--font-mono); unicode-bidi: isolate; direction: ltr; }
+.index-row { border-bottom: var(--rule-style); padding-block: var(--space-2); }
+.index-row a { color: inherit; text-decoration: none; }
+.index-row a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pill {
+  background: var(--pill-bg); color: var(--pill-text);
+  border-radius: var(--radius-pill); padding: 0.45rem 1.1rem;
+  font-size: 0.9375rem; font-weight: 700; text-decoration: none;
+  display: inline-flex; align-items: center; min-height: 44px;
+}
+.product-card {
+  background: var(--surface); border-radius: var(--radius-card);
+  padding: var(--space-3); font-family: var(--font-ui);
+}
+.config-box {
+  background: var(--ink); color: var(--paper); direction: ltr;
+  font-family: var(--font-mono); font-size: 0.875rem;
+  padding: var(--space-2); border-radius: 8px; overflow-x: auto;
+}
+:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
