@@ -176,10 +176,18 @@ const articleSchema =
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
 		{articleSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(articleSchema)} />}
 		<Font cssVariable="--font-playfair" preload />
-		<Font cssVariable="--font-jetbrains" preload />
-		<Font cssVariable="--font-amiri" />
+		<Font cssVariable="--font-jetbrains" />
 		<Font cssVariable="--font-cairo" />
 		<link rel="preconnect" href="https://cdn.engdawood.com" crossorigin />
+		{locale === "ar" && (
+			<link
+				rel="preload"
+				href="https://cdn.engdawood.com/fonts/Thmanyah-Font-Family/thmanyah-serif-display/woff2/thmanyah-serif-display-Medium.woff2"
+				as="font"
+				type="font/woff2"
+				crossorigin
+			/>
+		)}
 		<link
 			rel="preload"
 			href="https://cdn.engdawood.com/fonts/Thmanyah-Font-Family/thmanyah-serif-text/woff2/thmanyah-serif-text-Regular.woff2"
@@ -238,7 +246,6 @@ const articleSchema =
 
 		<Footer
 			locale={locale}
-			siteTitle={siteTitle}
 			menu={footerMenu}
 		/>
 
@@ -310,10 +317,12 @@ const articleSchema =
 			document.addEventListener("keydown", (e) => {
 				if ((e.metaKey || e.ctrlKey) && e.key === "k") {
 					e.preventDefault();
-					const searchInput = document.querySelector(
-						".site-search-input"
-					) as HTMLInputElement;
-					if (searchInput) searchInput.focus();
+					// The header renders one input in the bar and one in the small-screen menu
+					const menu = document.querySelector<HTMLDetailsElement>(".nav-menu");
+					if (menu?.checkVisibility()) menu.open = true;
+					[...document.querySelectorAll<HTMLInputElement>(".site-search-input")]
+						.find((input) => input.checkVisibility())
+						?.focus();
 				}
 			});
 		</script>

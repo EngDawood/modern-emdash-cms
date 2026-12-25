@@ -49,6 +49,15 @@ export function getDir(locale: Locale): "rtl" | "ltr" {
 }
 
 /**
+ * Direction of a CMS title or summary, which may not be in the page's language.
+ * `dir="auto"` goes by the first letter, so an Arabic title that opens with a
+ * Latin name ("Codex من OpenAI يتخطى…") would be laid out left-to-right.
+ */
+export function getTextDir(text: string): "rtl" | "ltr" {
+	return /[\u0600-\u06FF]/.test(text) ? "rtl" : "ltr";
+}
+
+/**
  * Get locale from URL path
  */
 export function getLocaleFromPath(path: string): Locale {

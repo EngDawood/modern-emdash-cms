@@ -8,6 +8,7 @@
 - [feedback-use-emdash-docs-mcp](feedback-use-emdash-docs-mcp.md) — check the docs.emdashcms MCP first; report package version gaps
 
 ## Project
+- [project-redesign-black-cream](project-redesign-black-cream.md) — Claude + Svelte look, black primary; homepage done, inner pages pending review
 - [project-pending-followups](project-pending-followups.md) — deploy/verify mcp, IndexNow prefix bug, emdash 1.x upgrade, gitignored .claude docs
 
 ## Reference

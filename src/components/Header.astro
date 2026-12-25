@@ -40,43 +40,37 @@ const navLinks: NavLink[] = menu?.items?.length
 			cssClasses: item.cssClasses,
 		}))
 	: fallbackLinks;
+
+const search = {
+	placeholder: t("search.placeholder", locale),
+	class: "site-search",
+	inputClass: "site-search-input",
+	resultsClass: "site-search-results",
+	resultClass: "site-search-result",
+	collections: ["projects", "posts", "pages"],
+};
 ---
 
 <header class="site-header">
-	<nav class="nav">
-		<a href={homePath(locale)} class="site-logo" dir="ltr" aria-label="Home">
-			<svg width="44" height="34" viewBox="0 0 44 34" class="logo-mark" aria-hidden="true">
-				<text x="0" y="30" font-family="'Playfair Display', serif" font-size="40" font-weight="400" fill="var(--color-text)" letter-spacing="-0.06em">D</text>
-				<text x="17" y="30" font-family="'Playfair Display', serif" font-size="40" font-weight="400" font-style="italic" fill="var(--color-accent)" letter-spacing="-0.06em">s</text>
-				<circle cx="40" cy="29" r="1.6" fill="var(--color-accent)" />
-			</svg>
-			<div class="logo-wordmark">
-				<span class="logo-name">Dawood Saleh</span>
-				<span class="logo-sub">{t("hero.role", locale)}</span>
-			</div>
+	<nav class="nav on-ink">
+		<a href={homePath(locale)} class="site-logo">
+			{t("hero.firstName", locale)} {t("hero.lastName", locale)}
 		</a>
-		<div class="nav-right">
-			<div class="nav-links">
-				{navLinks.map((link) => (
-					<a
-						href={link.href}
-						class={link.cssClasses}
-						target={link.target}
-						rel={link.target === "_blank" ? "noopener" : undefined}
-						title={link.titleAttr}
-					>
-						{link.label}
-					</a>
-				))}
-			</div>
-			<LiveSearch
-				placeholder={t("search.placeholder", locale)}
-				class="site-search"
-				inputClass="site-search-input"
-				resultsClass="site-search-results"
-				resultClass="site-search-result"
-				collections={["projects", "posts", "pages"]}
-			/>
+		<div class="nav-links">
+			{navLinks.map((link) => (
+				<a
+					href={link.href}
+					class={link.cssClasses}
+					target={link.target}
+					rel={link.target === "_blank" ? "noopener" : undefined}
+					title={link.titleAttr}
+				>
+					{link.label}
+				</a>
+			))}
+		</div>
+		<div class="nav-tools">
+			<LiveSearch {...search} />
 			<button
 				type="button"
 				id="theme-toggle"
@@ -90,118 +84,179 @@ const navLinks: NavLink[] = menu?.items?.length
 			<a href="/_emdash/admin" class="nav-admin">
 				{isLoggedIn ? t("nav.admin", locale) : t("nav.login", locale)}
 			</a>
+			<details class="nav-menu">
+				<summary>{t("nav.menu", locale)}</summary>
+				<div class="nav-panel">
+					<LiveSearch {...search} />
+					{navLinks.map((link) => (
+						<a
+							href={link.href}
+							class={link.cssClasses}
+							target={link.target}
+							rel={link.target === "_blank" ? "noopener" : undefined}
+							title={link.titleAttr}
+						>
+							{link.label}
+						</a>
+					))}
+					<a href="/_emdash/admin">
+						{isLoggedIn ? t("nav.admin", locale) : t("nav.login", locale)}
+					</a>
+				</div>
+			</details>
 		</div>
 	</nav>
 </header>
 
+<script>
+	// Close the small-screen menu after following a link, on Escape, or on an outside tap
+	const menu = document.querySelector<HTMLDetailsElement>(".nav-menu");
+	document.addEventListener("click", (e) => {
+		const target = e.target as Element;
+		if (menu?.open && (!menu.contains(target) || target.closest("a"))) menu.open = false;
+	});
+	menu?.addEventListener("keydown", (e) => {
+		if (e.key === "Escape") {
+			menu.open = false;
+			menu.querySelector("summary")?.focus();
+		}
+	});
+</script>
+
 <style>
+	/* Black pill floating over the page. The bar itself lets clicks through. */
 	.site-header {
 		position: sticky;
-		top: 0;
+		top: 12px;
 		z-index: 100;
-		background: color-mix(in srgb, var(--color-bg) 80%, transparent);
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
-		border-bottom: 1px solid var(--color-border);
+		height: 64px;
+		margin-top: 12px;
+		padding-inline: var(--spacing-3);
+		pointer-events: none;
 	}
 
 	.nav {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
+		gap: var(--spacing-6);
 		max-width: var(--wide-width);
+		height: 100%;
 		margin: 0 auto;
-		padding: var(--spacing-4) var(--spacing-6);
-		height: var(--nav-height);
+		padding-inline: var(--spacing-6) var(--spacing-3);
+		font-family: var(--font-ui);
+		background: var(--color-surface);
+		border-radius: 99px;
+		pointer-events: auto;
 	}
 
 	.site-logo {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		gap: 12px;
-		text-decoration: none;
 		flex-shrink: 0;
-	}
-
-	.logo-mark {
-		display: block;
-		overflow: visible;
-	}
-
-	.logo-wordmark {
-		display: flex;
-		flex-direction: column;
-		gap: 1px;
-		line-height: 1.1;
-	}
-
-	.logo-name {
-		font-family: var(--font-serif);
-		font-size: 23px;
+		padding-block: var(--spacing-2);
+		font-family: var(--font-display);
+		font-size: 1.4375rem;
 		font-weight: 500;
-		color: var(--color-text);
-		letter-spacing: -0.02em;
-	}
-
-	.logo-sub {
-		font-family: var(--font-serif);
-		font-size: 13px;
-		font-style: italic;
-		color: var(--color-muted);
-	}
-
-	.nav-right {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-6);
+		line-height: 1.2;
+		white-space: nowrap;
+		text-decoration: none;
 	}
 
 	.nav-links {
 		display: flex;
-		gap: var(--spacing-6);
-		font-family: var(--font-mono);
-		font-size: 17px;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		gap: var(--spacing-5);
+		font-size: 1rem;
+		white-space: nowrap;
 	}
 
-	.nav-links a {
+	.nav-links a,
+	.nav-admin {
+		padding-block: var(--spacing-2);
+		color: var(--color-text-secondary);
 		text-decoration: none;
-		color: var(--color-muted);
 		transition: color var(--transition-fast);
 	}
 
-	.nav-links a:hover {
+	.nav-links a:first-letter {
+		text-transform: uppercase;
+	}
+
+	.nav-links a:hover,
+	.nav-admin:hover {
 		color: var(--color-text);
 	}
 
-	.nav-admin {
-		font-size: var(--font-size-sm);
-		color: var(--color-muted);
-		text-decoration: none;
-		opacity: 0.5;
-		transition: opacity var(--transition-fast);
+	.nav-tools {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-2);
+		margin-inline-start: auto;
 	}
 
-	.nav-admin:hover {
-		opacity: 1;
+	.nav-admin {
+		padding-inline: var(--spacing-2) var(--spacing-3);
+		font-size: var(--font-size-sm);
+		white-space: nowrap;
+	}
+
+	/* Small screens: links, search and login move into a menu */
+	.nav-menu {
+		display: none;
+		position: relative;
+	}
+
+	.nav-menu summary {
+		display: grid;
+		place-items: center;
+		min-height: 44px;
+		padding-inline: var(--spacing-4);
+		border-radius: 99px;
+		background: var(--color-text);
+		color: var(--ink);
+		font-weight: 500;
+		line-height: 1.2;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.nav-menu summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.nav-panel {
+		position: absolute;
+		top: 60px;
+		inset-inline-end: 0;
+		width: min(300px, calc(100vw - 24px));
+		padding: var(--spacing-3);
+		background: var(--color-surface);
+		border-radius: 16px;
+		box-shadow: 0 0 0 1px var(--color-border), var(--shadow-dropdown);
+	}
+
+	.nav-panel > a {
+		display: block;
+		padding: 0.625rem var(--spacing-3);
+		text-decoration: none;
+	}
+
+	.nav-panel > a:hover {
+		color: var(--color-accent);
 	}
 
 	/* Search */
-	.site-search {
+	.nav :global(.site-search) {
 		position: relative;
 		width: var(--search-input-width);
 		--emdash-search-border-focus: var(--color-accent);
 	}
 
-	:global(.site-search-input) {
+	.nav :global(.site-search-input) {
 		width: var(--search-input-width);
-		padding: var(--spacing-2) var(--spacing-3);
-		font-family: var(--font-sans);
+		padding: var(--spacing-2) var(--spacing-4);
+		font-family: var(--font-ui);
 		font-size: var(--font-size-sm);
+		min-height: 44px;
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius);
+		border-radius: 99px;
 		background: var(--color-bg);
 		color: var(--color-text);
 		transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -211,20 +266,20 @@ const navLinks: NavLink[] = menu?.items?.length
 		color: var(--color-muted);
 	}
 
-	:global(.site-search-input):focus,
-	:global(.site-search-input):focus-visible {
+	.nav :global(.site-search-input):focus,
+	.nav :global(.site-search-input):focus-visible {
 		outline: none;
 		border-color: var(--color-accent) !important;
 		box-shadow: 0 0 0 3px var(--color-accent-ring);
 	}
 
-	:global(.site-search-results) {
+	.nav :global(.site-search-results) {
 		position: absolute;
 		top: 100%;
-		left: 0;
-		right: 0;
+		inset-inline-end: 0;
+		width: min(320px, calc(100vw - 48px));
 		margin-top: var(--spacing-2);
-		background: var(--color-bg);
+		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow-dropdown);
@@ -248,7 +303,7 @@ const navLinks: NavLink[] = menu?.items?.length
 
 	:global(.site-search-result):hover,
 	:global(.site-search-result.focused) {
-		background: var(--color-surface);
+		background: var(--color-border-subtle);
 	}
 
 	:global(.site-search-result .emdash-live-search-result-title) {
@@ -261,8 +316,6 @@ const navLinks: NavLink[] = menu?.items?.length
 		display: block;
 		font-size: var(--font-size-xs);
 		color: var(--color-muted);
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-wide);
 		margin-top: 2px;
 	}
 
@@ -277,12 +330,12 @@ const navLinks: NavLink[] = menu?.items?.length
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 36px;
-		height: 36px;
-		background: var(--color-surface);
+		width: 44px;
+		height: 44px;
+		background: transparent;
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius);
-		color: var(--color-muted);
+		border-radius: 50%;
+		color: var(--color-text-secondary);
 		cursor: pointer;
 		transition: all var(--transition-fast);
 		flex-shrink: 0;
@@ -298,36 +351,55 @@ const navLinks: NavLink[] = menu?.items?.length
 	:root.dark #icon-sun { display: none; }
 	:root.dark #icon-moon { display: block; }
 
-	@media (max-width: 640px) {
+	@media (max-width: 1080px) {
 		.nav {
-			height: auto;
-			flex-wrap: wrap;
-			gap: var(--spacing-2);
-			padding: var(--spacing-3) var(--spacing-4);
+			padding-inline: var(--spacing-5) 10px;
 		}
 
-		.nav-right {
-			display: contents;
+		.nav-links,
+		.nav-admin,
+		.nav-tools > :global(.site-search) {
+			display: none;
 		}
 
-		.site-search {
-			order: 0;
-			max-width: 130px;
+		.nav-menu {
+			display: block;
 		}
 
-		:global(.site-search-input) {
-			width: 130px !important;
-		}
-
-		.nav-links {
-			order: 1;
+		.nav-panel :global(.site-search),
+		.nav-panel :global(.site-search-input) {
 			width: 100%;
-			flex-wrap: wrap;
-			gap: var(--spacing-3);
 		}
 
-		.nav-admin {
-			order: 2;
+		.nav-panel :global(.site-search) {
+			display: block;
+			margin-bottom: var(--spacing-2);
+		}
+
+		.nav-panel :global(.site-search-results) {
+			width: 100%;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.nav {
+			gap: var(--spacing-2);
+			padding-inline-start: var(--spacing-4);
+		}
+
+		.nav-tools {
+			gap: var(--spacing-1);
+		}
+
+		.site-logo {
+			font-size: 1.1875rem;
+		}
+	}
+
+	/* The footer has the same control */
+	@media (max-width: 379px) {
+		.theme-toggle-btn {
+			display: none;
 		}
 	}
 </style>
