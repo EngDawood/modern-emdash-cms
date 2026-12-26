@@ -19,7 +19,7 @@ const { social } = await getSiteSettings();
 const profileUrl = (value: string, base: string) => (value.startsWith("http") ? value : base + value);
 const github = profileUrl(social?.github || "EngDawood", "https://github.com/");
 const linkedin = profileUrl(social?.linkedin || "dawood3", "https://www.linkedin.com/in/");
-const twitter = profileUrl(social?.twitter || "dawo5d", "https://x.com/");
+const twitter = profileUrl(social?.twitter || "dawoodSaleh12", "https://x.com/");
 const telegram = "https://t.me/Daw5d";
 
 let formStatus: "idle" | "success" | "error" = "idle";
@@ -39,7 +39,7 @@ const links = [
 	{ label: t("contact.links.github", locale), value: "EngDawood", href: github },
 	{ label: t("contact.links.linkedin", locale), value: "dawood3", href: linkedin },
 	{ label: t("contact.links.telegram", locale), value: "Daw5d", href: telegram },
-	{ label: t("contact.links.twitter", locale), value: "dawo5d", href: twitter },
+	{ label: t("contact.links.twitter", locale), value: "dawoodSaleh12", href: twitter },
 ];
 ---
 
