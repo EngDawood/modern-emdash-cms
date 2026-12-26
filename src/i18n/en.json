@@ -11,32 +11,23 @@
 		"blog": "blog",
 		"contact": "Contact",
 		"faq": "FAQ",
+		"menu": "Menu",
 		"login": "Login",
 		"admin": "Admin"
 	},
 	"hero": {
 		"firstName": "Dawood",
 		"lastName": "Saleh",
-		"available": "Available for work",
 		"location": "Sana'a, Yemen",
-		"role": "Software Engineer",
-		"subtitle": "Software engineer building serverless backends, AI tooling, and infrastructure that runs without maintenance.",
-		"stack": "Node.js · TypeScript · Cloudflare Workers · MCP",
+		"headline": "I build backend systems and AI tools",
+		"intro": "I'm Dawood Saleh, a software engineer in Sana'a. I connect AI models to real data, and explain how in Arabic.",
 		"cta": "Get in touch",
 		"viewProjects": "View work",
 		"metrics": {
-			"records": "research records",
-			"platforms": "platforms",
 			"years": "years experience"
-		},
-		"marquee": {
-			"label": "Tech stack",
-			"pause": "Pause",
-			"resume": "Resume"
 		}
 	},
 	"writing": {
-		"kicker": "RECENT WRITING",
 		"heading": "From the notebook",
 		"subheading": "Essays, walkthroughs, and notes from the field.",
 		"viewAll": "Read all posts",
@@ -57,7 +48,6 @@
 	},
 	"about": {
 		"section": "About",
-		"kicker": "ABOUT",
 		"heading1": "Backend engineer.",
 		"heading2": "AI tools. No fluff.",
 		"info": {
@@ -75,7 +65,6 @@
 	},
 	"projects": {
 		"section": "Projects",
-		"kicker": "SELECTED WORK",
 		"heading": "Selected work",
 		"viewAll": "View all work",
 		"items": [
@@ -100,13 +89,11 @@
 		]
 	},
 	"skillLibrary": {
-		"kicker": "CLAUDE SKILLS LIBRARY",
 		"heading": "My skills",
 		"subheading": "An Arabic library of Claude skills — what each skill does, how it works, and how to build and use it.",
 		"viewAll": "View all skills"
 	},
 	"mcpCourse": {
-		"kicker": "MCP COURSE",
 		"heading": "MCP in Arabic",
 		"subheading": "A complete Arabic course on the Model Context Protocol, lesson by lesson — from the core concepts to building and shipping your own server.",
 		"viewAll": "View all lessons"
@@ -148,9 +135,7 @@
 		}
 	},
 	"faq": {
-		"kicker": "FAQ",
 		"heading": "Frequently asked questions",
-		"subheading": "Quick answers to the questions that come up most.",
 		"viewAll": "View all FAQs"
 	},
 	"signup": {
@@ -168,11 +153,9 @@
 	},
 	"footer": {
 		"copyright": "All rights reserved",
-		"tagline": "Software Engineer — Backend, AI, Serverless",
 		"nav": "Links",
 		"connect": "Connect",
 		"rss": "RSS Feed",
-		"aboutHeading": "About",
 		"aboutText": "Software engineer building serverless backends and AI tooling."
 	},
 	"theme": {

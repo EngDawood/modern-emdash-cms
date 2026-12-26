@@ -50,7 +50,7 @@ When adding translated UI strings, add keys to both JSON files.
 
 **Catch-all collection routes:** `src/pages/[locale]/[collection]/` serves any collection created in the admin with a URL pattern at `/{locale}/{collection-slug}` (listing) and `/{locale}/{collection-slug}/{slug}` (article), using the blog templates (`src/components/ArchivePage.astro`, `ArticlePage.astro`). New collections need no route file, but should carry the blog's fields (title, featured_image, content, excerpt). They are also picked up automatically by `/sitemap.xml`, `/llms.txt`, `/rss.xml`, `/rss/{collection}.xml` and site search, via `listRoutableCollections()` in `src/utils/routable-collection.ts` (uses `getDb()` from `emdash/runtime`; `Astro.locals.emdash.db` is undefined on public routes). Hand-written routes (blog, projects, pages…) win because Astro matches static segments first. The collection's URL segment is its slug, so a collection named `mcp` would sit at `/ar/mcp/...`, and plain `/mcp` is still the MCP endpoint (`src/worker.ts`).
 
-Key i18n namespaces: `nav`, `hero` (includes `location`, `role`, `metrics`), `writing`, `projects` (includes `kicker`), `about` (includes `kicker`), `skills`, `contact`, `footer` (includes `tagline`).
+Key i18n namespaces: `nav`, `hero` (includes `headline`, `intro`, `location`), `writing`, `projects`, `about`, `skills`, `skillLibrary`, `mcpCourse`, `contact`, `footer`.
 
 ### EmDash CMS Integration
 
@@ -113,9 +113,13 @@ All plugins are configured in `astro.config.mjs`. A plugin's type is set by its 
 
 ### Design System
 
-The site uses a warm editorial palette (oxblood `#6b1438` accent, bone `#f8f5ef` background). Fonts: **Playfair Display** (Latin serif headings), **JetBrains Mono** (kickers/metadata), **Thmanyah** Serif Text / Serif Display / Sans (Arabic body + headings, self-hosted from `cdn.engdawood.com`), **Amiri** (Arabic hero lockup), with **Al Jazeera** / **Cairo** as fallbacks. CSS variables (incl. `--font-arabic`, `--font-arabic-heading`, `--font-arabic-sans`) are in `src/layouts/Base.astro` under `:root`. The Thmanyah fonts load cross-origin and depend on a CORS policy on the `cdn-assets` R2 bucket — see @.claude/CLAUDE.CLOUDFLARE.md.
+The site is black and cream with a coral accent (`--ink #141413`, background `#faf9f5`, `--coral #cc785c`; accent text is the darker `#a8452a` on cream). Tokens and `@font-face` rules are in `src/styles/global.css`. Layout rules for this site are in `DESIGN.md/engdawood.com.md`.
 
-Homepage sections follow an editorial numbered structure: Hero (bilingual lockup + ticker), §01 Work (project rows), §02 Writing (magazine grid), §03 About (with skills matrix), §04 Contact.
+- **`.on-ink`** makes any element a black band and switches everything inside it to the dark tokens, in both themes (header pill, hero, writing section, lead project, contact form, footer). Do not hand-pick light text colors inside it.
+- **Fonts:** use `--font-display` for headings and `--font-ui` for interface text; both switch per script. Latin display is **Playfair Display**, Arabic display is **Thmanyah Serif Display**, UI is **Thmanyah Sans**, Arabic article body is **Thmanyah Serif Text**, code is **JetBrains Mono**, with **Al Jazeera** / **Cairo** as fallbacks. The Thmanyah fonts are self-hosted on `cdn.engdawood.com`, load cross-origin and depend on a CORS policy on the `cdn-assets` R2 bucket, see @.claude/CLAUDE.CLOUDFLARE.md.
+- **CMS titles** may be in the other language: set `dir={getTextDir(title)}` (`src/i18n/utils.ts`), not `dir="auto"`, which misorders Arabic titles that start with a Latin name.
+
+Homepage order (`src/components/HomePage.astro`): hero (black, runs behind the header), work (one wide card + two), writing (black newspaper front page: lead story between two columns), library (MCP lessons and skills as a printed table of contents), about, FAQ, contact (coral), footer (black). The hero portrait is `public/portrait-{640,1024}.webp`.
 
 ### Code Blocks and Mermaid
 
@@ -125,7 +129,7 @@ Portable Text `code` blocks in articles and projects go through `src/components/
 
 `src/layouts/Base.astro` is the root layout. It fetches site settings, primary menu, and pages from EmDash on every request. It uses EmDash UI primitives (`EmDashHead`, `EmDashBodyStart`, `EmDashBodyEnd`, `WidgetArea`) alongside custom components.
 
-Header uses an Editorial Monogram mark (`Ds·` SVG) + wordmark. Footer includes the same mark with tagline.
+The header is a floating black pill (`position: sticky`) with the name, menu, search, theme and language controls; below 1080px the links, search and login move into a `<details>` menu, so the page holds two `LiveSearch` instances. Pages that want their first section behind the header use a negative top margin of `--nav-height`, as the hero does.
 
 ## Environment Variables
 

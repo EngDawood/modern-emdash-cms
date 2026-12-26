@@ -1,0 +1,115 @@
+---
+import { getTextDir, t, type Locale } from "../../i18n/utils";
+
+/** Each entry carries the locale it lives in — an untranslated entry is
+ * listed here but links to the locale that actually has it. */
+type ListedEntry = { entry: any; locale: Locale };
+
+interface Props {
+	featuredSkills: ListedEntry[];
+	featuredLessons: ListedEntry[];
+	locale: Locale;
+}
+
+const { featuredSkills, featuredLessons, locale } = Astro.props;
+
+const books = [
+	{ slug: "mcp", key: "mcpCourse", entries: featuredLessons },
+	{ slug: "skills", key: "skillLibrary", entries: featuredSkills },
+].filter((book) => book.entries.length > 0);
+
+// Intl picks the right Arabic plural: 5 دقائق, but 15 دقيقة
+const minutes = new Intl.NumberFormat(locale === "ar" ? "ar-u-nu-latn" : "en", {
+	style: "unit",
+	unit: "minute",
+	unitDisplay: "long",
+});
+
+// Skill titles end with their package name, "(arabic-rtl-docs)"; the row has no room for it
+const shortTitle = (title: string) => title.replace(/\s*\([a-z0-9-]+\)\s*$/, "");
+---
+
+{books.length > 0 && (
+	<div class="library">
+		<div class="section-inner books">
+			{books.map((book) => (
+				<section id={book.slug}>
+					<h2 class="section-title">{t(`${book.key}.heading`, locale)}</h2>
+					<p class="dek">{t(`${book.key}.subheading`, locale)}</p>
+					<ul class="toc">
+						{book.entries.map(({ entry, locale: entryLocale }) => (
+							<li>
+								<a href={`/${entryLocale}/${book.slug}/${entry.id}`} dir={getTextDir(entry.data.title)}>
+									<span class="toc-title">{shortTitle(entry.data.title)}</span>
+									<bdi class="toc-meta">
+										{entry.data.reading_minutes ? minutes.format(entry.data.reading_minutes) : entry.data.level}
+									</bdi>
+								</a>
+							</li>
+						))}
+					</ul>
+					<a href={`/${locale}/${book.slug}`} class="more-link">{t(`${book.key}.viewAll`, locale)}</a>
+				</section>
+			))}
+		</div>
+	</div>
+)}
+
+<style>
+	.library {
+		background: var(--color-bg-subtle);
+	}
+
+	.books {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+		gap: clamp(3rem, 7vw, 6.25rem);
+	}
+
+	.dek {
+		margin-block: var(--spacing-4) var(--spacing-5);
+		font-size: 1.125rem;
+		line-height: 1.8;
+		color: var(--color-text-secondary);
+	}
+
+	.toc {
+		padding: 0;
+		margin-bottom: var(--spacing-4);
+		list-style: none;
+	}
+
+	/* Printed table of contents: title, dotted leader, length */
+	.toc a {
+		display: flex;
+		align-items: baseline;
+		gap: var(--spacing-3);
+		padding-block: 0.8125rem;
+		text-decoration: none;
+	}
+
+	.toc a::before {
+		content: "";
+		order: 1;
+		flex: 1;
+		min-width: 1.5rem;
+		border-bottom: 2px dotted var(--color-muted);
+	}
+
+	.toc-title {
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		line-height: 1.55;
+	}
+
+	.toc-meta {
+		order: 2;
+		font-size: 0.9375rem;
+		color: var(--color-muted);
+		white-space: nowrap;
+	}
+
+	.toc a:hover .toc-title {
+		color: var(--color-accent);
+	}
+</style>
