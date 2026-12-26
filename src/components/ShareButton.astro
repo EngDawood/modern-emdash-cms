@@ -1,0 +1,39 @@
+---
+import { t, type Locale } from "../i18n/utils";
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<button type="button" class="btn btn-ghost" data-share data-copied={t("writing.linkCopied", locale)}>
+	{t("writing.share", locale)}
+</button>
+
+<script>
+	document.querySelectorAll<HTMLButtonElement>("[data-share]").forEach((btn) => {
+		btn.addEventListener("click", async () => {
+			const url = window.location.href;
+			if (navigator.share) {
+				try {
+					await navigator.share({ title: document.title, url });
+				} catch {
+					/* user dismissed the share sheet */
+				}
+				return;
+			}
+			try {
+				await navigator.clipboard.writeText(url);
+				const original = btn.textContent;
+				btn.textContent = btn.dataset.copied ?? original;
+				setTimeout(() => {
+					btn.textContent = original;
+				}, 1600);
+			} catch {
+				/* clipboard unavailable — nothing useful to fall back to */
+			}
+		});
+	});
+</script>

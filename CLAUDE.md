@@ -119,6 +119,14 @@ The site is black and cream with a coral accent (`--ink #141413`, background `#f
 - **Fonts:** use `--font-display` for headings and `--font-ui` for interface text; both switch per script. Latin display is **Playfair Display**, Arabic display is **Thmanyah Serif Display**, UI is **Thmanyah Sans**, Arabic article body is **Thmanyah Serif Text**, code is **JetBrains Mono**, with **Al Jazeera** / **Cairo** as fallbacks. The Thmanyah fonts are self-hosted on `cdn.engdawood.com`, load cross-origin and depend on a CORS policy on the `cdn-assets` R2 bucket, see @.claude/CLAUDE.CLOUDFLARE.md.
 - **CMS titles** may be in the other language: set `dir={getTextDir(title)}` (`src/i18n/utils.ts`), not `dir="auto"`, which misorders Arabic titles that start with a Latin name.
 
+**Shared page pieces** (in `src/components/`), reuse these instead of per-page styles:
+- `PageHeader` (black band behind the nav, with the `h1`) for every inner page except entries and the blog archive.
+- `Newspaper` (black front page: homepage writing section and blog archive), `DottedIndex` (dotted rows, optional `01…` numbers), `StoryList` (rows with excerpt and thumbnail: tag, category, search), `ProjectCard` (`lead` = wide black card), `FaqList`.
+- `EntryHeader` + `EntryBody` for articles, projects and CMS pages. `EntryBody` holds all body text styles, the contents list and the side column.
+- `ContactSection` reads its own links and handles its own form POST, so `/contact` and the homepage share it.
+- `ArchivePage` picks its layout: collections whose entries have `lesson_number` or `order_number` become a numbered index in that order (`src/utils/reading-order.ts`), all others the newspaper plus rows grouped by month.
+- Global classes in `global.css`: `.section-inner`, `.section-title`, `.more-link`, `.btn*`, `.pills`, `.project-grid`, `.form-field`, `.form-error`.
+
 Homepage order (`src/components/HomePage.astro`): hero (black, runs behind the header), work (one wide card + two), writing (black newspaper front page: lead story between two columns), library (MCP lessons and skills as a printed table of contents), about, FAQ, contact (coral), footer (black). The hero portrait is `public/portrait-{640,1024}.webp`.
 
 ### Code Blocks and Mermaid

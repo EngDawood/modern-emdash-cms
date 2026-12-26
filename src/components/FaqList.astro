@@ -1,0 +1,59 @@
+---
+interface Props {
+	items: { question: string; answer: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+{items.map((item) => (
+	<details>
+		<summary>{item.question}</summary>
+		<p>{item.answer}</p>
+	</details>
+))}
+
+<style>
+	details {
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	summary {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--spacing-5);
+		padding-block: var(--spacing-5);
+		font-family: var(--font-display);
+		font-size: 1.3125rem;
+		font-weight: 500;
+		line-height: 1.5;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary::after {
+		content: "+";
+		font-family: var(--font-ui);
+		font-weight: 400;
+		line-height: 1.4;
+	}
+
+	details[open] summary::after {
+		content: "−";
+	}
+
+	summary:hover {
+		color: var(--color-accent);
+	}
+
+	details p {
+		max-width: 68ch;
+		padding-bottom: var(--spacing-6);
+		line-height: 1.8;
+		color: var(--color-text-secondary);
+	}
+</style>

@@ -1,0 +1,26 @@
+---
+import { getEmDashEntry } from "emdash";
+import Base from "../layouts/Base.astro";
+import MarketingBlocks from "./MarketingBlocks.astro";
+import PageHeader from "./PageHeader.astro";
+import { t, type Locale } from "../i18n/utils";
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { entry: page, cacheHint } = await getEmDashEntry("pages", "faq", { locale });
+
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+// The page header already carries the title, so the block does not repeat it
+const content = (page?.data.content ?? []).map((block) =>
+	block._type === "marketing.faq" ? { ...block, headline: undefined } : block,
+);
+---
+
+<Base title={page?.data.title || t("nav.faq", locale)} description={t("faq.description", locale)} locale={locale}>
+	<PageHeader title={t("nav.faq", locale)} />
+	<MarketingBlocks value={content} />
+</Base>

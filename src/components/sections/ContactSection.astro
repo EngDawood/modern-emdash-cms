@@ -1,22 +1,39 @@
 ---
-import { t, homePath, type Locale } from "../../i18n/utils";
+import { getSiteSettings } from "emdash";
+import { t, type Locale } from "../../i18n/utils";
+import { contactEmail, submitContactForm } from "../../utils/contact-form";
 import ArrowIcon from "../ArrowIcon.astro";
 
 interface Props {
 	locale: Locale;
-	email: string;
-	github: string;
-	linkedin: string;
-	telegram: string;
-	twitter: string;
-	formStatus: "idle" | "success" | "error";
-	formMessage: string;
+	/** Set when this is the whole contact page, not a homepage section */
+	isPage?: boolean;
 }
 
-const { locale, email, github, linkedin, telegram, twitter, formStatus, formMessage } = Astro.props;
+const { locale, isPage = false } = Astro.props;
+const Title = isPage ? "h1" : "h2";
+const CardTitle = isPage ? "h2" : "h3";
+
+const { social } = await getSiteSettings();
+const github = social?.github ?? "https://github.com/EngDawood";
+const linkedin = social?.linkedin ?? "https://www.linkedin.com/in/dawood3";
+const twitter = social?.twitter ?? "https://x.com/dawo5d";
+const telegram = "https://t.me/Daw5d";
+
+let formStatus: "idle" | "success" | "error" = "idle";
+if (Astro.request.method === "POST") {
+	const formData = await Astro.request.formData().catch(() => null);
+	const field = (key: string) => formData?.get(key)?.toString() || "";
+	const [name, sender, message] = [field("name"), field("email"), field("message")];
+
+	formStatus =
+		name && sender.includes("@") && message
+			? (await submitContactForm(Astro.url, "contact", { name, email: sender, message, _hp: field("_hp") })).status
+			: "error";
+}
 
 const links = [
-	{ label: t("contact.links.email", locale), value: email, href: `mailto:${email}` },
+	{ label: t("contact.links.email", locale), value: contactEmail, href: `mailto:${contactEmail}` },
 	{ label: t("contact.links.github", locale), value: "EngDawood", href: github },
 	{ label: t("contact.links.linkedin", locale), value: "dawood3", href: linkedin },
 	{ label: t("contact.links.telegram", locale), value: "Daw5d", href: telegram },
@@ -24,10 +41,10 @@ const links = [
 ];
 ---
 
-<section id="contact" class="contact">
+<section id="contact" class:list={["contact", { page: isPage }]}>
 	<div class="section-inner contact-grid">
 		<div>
-			<h2>{t("contact.heading1", locale)}<br />{t("contact.heading2", locale)}</h2>
+			<Title class="title">{t("contact.heading1", locale)}<br />{t("contact.heading2", locale)}</Title>
 			<p class="contact-description">{t("contact.description", locale)}</p>
 			<ul class="contact-links">
 				{links.map((link) => (
@@ -45,17 +62,17 @@ const links = [
 			</ul>
 		</div>
 		<div class="contact-card on-ink">
-			<h3>{t("contact.form.heading", locale)}</h3>
+			<CardTitle class="card-title">{t("contact.form.heading", locale)}</CardTitle>
 			{formStatus === "success" ? (
 				<div class="form-success">
-					<p>{formMessage}</p>
-					<a href={`${homePath(locale)}#contact`} class="btn btn-ghost">{t("contact.cta", locale)}</a>
+					<p role="status">{t("contact.form.success", locale)}</p>
+					<a href={Astro.url.pathname} class="btn btn-ghost">{t("contact.cta", locale)}</a>
 				</div>
 			) : (
 				<form method="POST" class="contact-form">
 					<div aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none"><input type="text" name="_hp" tabindex="-1" autocomplete="off" /></div>
 					{formStatus === "error" && (
-						<div class="form-error">{formMessage}</div>
+						<div class="form-error" role="alert">{t("contact.form.error", locale)}</div>
 					)}
 					<div class="form-field">
 						<label for="name">{t("contact.form.name", locale)}</label>
@@ -84,6 +101,12 @@ const links = [
 		color: #141413;
 	}
 
+	/* The coral runs up behind the floating header */
+	.page {
+		margin-top: calc(-1 * var(--nav-height));
+		padding-top: calc(var(--nav-height) - 2rem);
+	}
+
 	.contact-grid {
 		display: grid;
 		grid-template-columns: 1.15fr 1fr;
@@ -91,14 +114,14 @@ const links = [
 		align-items: start;
 	}
 
-	h2 {
+	.title {
 		font-family: var(--font-display);
 		font-size: clamp(2.625rem, 6.2vw, 5.5rem);
 		line-height: 1.25;
 		text-wrap: balance;
 	}
 
-	html[dir="ltr"] h2 {
+	html[dir="ltr"] .title {
 		line-height: 1.08;
 		letter-spacing: -0.02em;
 	}
@@ -142,7 +165,7 @@ const links = [
 		border-radius: 16px;
 	}
 
-	h3 {
+	.card-title {
 		margin-bottom: var(--spacing-6);
 		font-family: var(--font-display);
 		font-size: 1.75rem;
@@ -156,39 +179,6 @@ const links = [
 
 	.contact-form .btn {
 		justify-self: start;
-	}
-
-	.form-field {
-		display: grid;
-		gap: var(--spacing-2);
-	}
-
-	.form-field label {
-		font-size: 0.9375rem;
-		color: var(--color-text-secondary);
-	}
-
-	.form-field input,
-	.form-field textarea {
-		width: 100%;
-		min-height: 48px;
-		padding: var(--spacing-3) var(--spacing-4);
-		font: inherit;
-		color: var(--color-text);
-		background: var(--color-surface);
-		border: 1px solid var(--color-muted);
-		border-radius: 8px;
-	}
-
-	.form-field textarea {
-		resize: vertical;
-	}
-
-	.form-error {
-		padding: var(--spacing-3) var(--spacing-4);
-		border: 1px solid var(--color-accent);
-		border-radius: 8px;
-		color: var(--color-accent);
 	}
 
 	.form-success p {

@@ -1,8 +1,8 @@
 ---
 import { getEmDashCollection } from "emdash";
 import ArchivePage from "../../../components/ArchivePage.astro";
-import { getRoutableCollection } from "../../../utils/routable-collection";
-import { t, locales, type Locale, defaultLocale } from "../../../i18n/utils";
+import { collectionTitle, getRoutableCollection } from "../../../utils/routable-collection";
+import { locales, type Locale, defaultLocale } from "../../../i18n/utils";
 
 // Catch-all listing for collections without their own route files.
 const { locale: localeParam, collection } = Astro.params;
@@ -33,17 +33,13 @@ const { entries: posts, cacheHint } = await getEmDashCollection(info.slug as "po
 
 Astro.cache.set(cacheHint);
 
-// Prefer a translated `nav.<slug>` label; fall back to the admin label.
-const navKey = `nav.${info.slug}`;
-const title = t(navKey, locale) !== navKey ? t(navKey, locale) : info.label;
 ---
 
 <ArchivePage
 	posts={posts}
-	collection={info.slug}
 	section={info.slug}
 	locale={locale}
-	title={title}
+	title={collectionTitle(info, locale)}
 	description={info.description}
 	rssHref={`/rss/${info.slug}.xml`}
 />

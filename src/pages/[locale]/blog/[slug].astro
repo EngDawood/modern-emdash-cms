@@ -1,7 +1,7 @@
 ---
 import ArticlePage from "../../../components/ArticlePage.astro";
 import { resolveLocalizedEntry } from "../../../utils/i18n-content";
-import { locales, type Locale, defaultLocale } from "../../../i18n/utils";
+import { t, locales, type Locale, defaultLocale } from "../../../i18n/utils";
 
 // Validate locale
 const { locale: localeParam, slug } = Astro.params;
@@ -36,6 +36,7 @@ Astro.cache.set(cacheHint);
 	entry={post}
 	collection="posts"
 	section="blog"
+	sectionTitle={t("nav.blog", locale)}
 	locale={locale}
 	slug={slug}
 	comments

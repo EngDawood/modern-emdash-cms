@@ -1,0 +1,110 @@
+---
+import { getTextDir } from "../i18n/utils";
+
+/** Printed table of contents: title, dotted leader, then length or date. */
+interface Props {
+	items: { title: string; href: string; meta?: string; description?: string }[];
+	/** Number the rows and set them larger, for a page that is only an index */
+	numbered?: boolean;
+}
+
+const { items, numbered = false } = Astro.props;
+const List = numbered ? "ol" : "ul";
+---
+
+<List class:list={["index", { numbered }]}>
+	{items.map((item) => (
+		<li>
+			<a href={item.href} dir={getTextDir(item.title)}>
+				<span class="row">
+					<span class="title">{item.title}</span>
+					{item.meta && <bdi class="meta">{item.meta}</bdi>}
+				</span>
+				{item.description && <span class="description">{item.description}</span>}
+			</a>
+		</li>
+	))}
+</List>
+
+<style>
+	.index {
+		padding: 0;
+		list-style: none;
+	}
+
+	a {
+		display: block;
+		padding-block: 0.8125rem;
+		text-decoration: none;
+	}
+
+	.row {
+		display: flex;
+		align-items: baseline;
+		gap: var(--spacing-3);
+	}
+
+	.row::before {
+		content: "";
+		order: 1;
+		flex: 1;
+		min-width: 1.5rem;
+		border-bottom: 2px dotted var(--color-muted);
+	}
+
+	.title {
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		line-height: 1.55;
+	}
+
+	.meta {
+		order: 2;
+		font-size: 0.9375rem;
+		color: var(--color-muted);
+		white-space: nowrap;
+	}
+
+	a:hover .title {
+		color: var(--color-accent);
+	}
+
+	.numbered {
+		counter-reset: entry;
+	}
+
+	.numbered li {
+		counter-increment: entry;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.numbered a {
+		position: relative;
+		padding-block: clamp(1.25rem, 2.6vw, 2rem);
+		padding-inline-start: clamp(3rem, 7vw, 6rem);
+	}
+
+	.numbered a::before {
+		content: counter(entry, decimal-leading-zero);
+		position: absolute;
+		inset-inline-start: 0;
+		font-family: var(--font-playfair), serif;
+		font-size: clamp(1.375rem, 2.6vw, 2rem);
+		font-variant-numeric: lining-nums;
+		line-height: 1.5;
+		color: var(--color-accent);
+	}
+
+	.numbered .title {
+		font-size: clamp(1.375rem, 2.6vw, 2rem);
+		line-height: 1.5;
+	}
+
+	.description {
+		display: block;
+		max-width: 68ch;
+		margin-top: var(--spacing-2);
+		line-height: 1.8;
+		color: var(--color-text-secondary);
+	}
+</style>

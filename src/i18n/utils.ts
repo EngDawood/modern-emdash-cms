@@ -57,6 +57,26 @@ export function getTextDir(text: string): "rtl" | "ltr" {
 	return /[\u0600-\u06FF]/.test(text) ? "rtl" : "ltr";
 }
 
+// Gregorian months with Western digits in both locales
+const dateLocales: Record<Locale, string> = { ar: "ar-SA-u-ca-gregory-nu-latn", en: "en-US" };
+
+export function formatDate(
+	date: Date,
+	locale: Locale,
+	options: Intl.DateTimeFormatOptions = { year: "numeric", month: "long", day: "numeric" },
+): string {
+	return date.toLocaleDateString(dateLocales[locale], options);
+}
+
+/** Intl picks the right Arabic plural: 5 دقائق, but 15 دقيقة */
+export function formatMinutes(minutes: number, locale: Locale): string {
+	return new Intl.NumberFormat(locale === "ar" ? "ar-u-nu-latn" : "en", {
+		style: "unit",
+		unit: "minute",
+		unitDisplay: "long",
+	}).format(minutes);
+}
+
 /**
  * Get locale from URL path
  */

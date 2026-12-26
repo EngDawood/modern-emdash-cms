@@ -1,0 +1,25 @@
+---
+import { getEmDashEntry } from "emdash";
+import Base from "../layouts/Base.astro";
+import MarketingBlocks from "./MarketingBlocks.astro";
+import ContactSection from "./sections/ContactSection.astro";
+import { t, type Locale } from "../i18n/utils";
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { entry: page, cacheHint } = await getEmDashEntry("pages", "contact", { locale });
+
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+---
+
+<Base
+	title={page?.data.title || t("nav.contact", locale)}
+	description={t("contact.description", locale)}
+	locale={locale}
+>
+	<ContactSection locale={locale} isPage />
+	{page?.data.content && <MarketingBlocks value={page.data.content} />}
+</Base>

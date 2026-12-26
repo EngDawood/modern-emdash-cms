@@ -1,0 +1,110 @@
+---
+import type { MediaValue } from "emdash";
+import { Image } from "emdash/ui";
+import { getTextDir } from "../i18n/utils";
+
+/** Title block of an article or project, on paper: meta, title, standfirst, cover. */
+interface Props {
+	title: string;
+	dek?: string;
+	cover?: MediaValue;
+	/** Visual-editing attributes per field, from `entry.edit` */
+	edit: { title: object; dek: object; cover: object };
+}
+
+const { title, dek, cover, edit } = Astro.props;
+---
+
+<header class="entry-header">
+	<div class="meta"><slot name="meta" /></div>
+	<h1 dir={getTextDir(title)} {...edit.title}>{title}</h1>
+	{dek && <p class="dek" dir={getTextDir(dek)} {...edit.dek}>{dek}</p>}
+	<div class="actions"><slot /></div>
+</header>
+{cover && (
+	<figure {...edit.cover}>
+		<div class="frame"><Image image={cover} /></div>
+		{cover.alt && <figcaption dir={getTextDir(cover.alt)}>{cover.alt}</figcaption>}
+	</figure>
+)}
+
+<style>
+	.entry-header {
+		max-width: calc(960px + 2 * var(--spacing-5));
+		margin: 0 auto;
+		padding: clamp(2.5rem, 6vw, 4.5rem) var(--spacing-5) clamp(2rem, 4vw, 3rem);
+		font-family: var(--font-ui);
+		text-align: center;
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--spacing-1) var(--spacing-5);
+		font-size: 0.9375rem;
+		color: var(--color-muted);
+	}
+
+	.meta :global(a) {
+		font-weight: 500;
+		color: var(--color-accent);
+		text-underline-offset: 5px;
+	}
+
+	h1 {
+		margin-top: var(--spacing-4);
+		font-family: var(--font-display);
+		font-size: clamp(2rem, 4.8vw, 3.75rem);
+		line-height: 1.35;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+
+	h1[dir="ltr"] {
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+	}
+
+	.dek {
+		max-width: 36em;
+		margin: var(--spacing-5) auto 0;
+		font-size: clamp(1.125rem, 1.8vw, 1.3125rem);
+		line-height: 1.75;
+		color: var(--color-text-secondary);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--spacing-3) var(--spacing-5);
+		margin-top: var(--spacing-6);
+	}
+
+	figure {
+		max-width: calc(var(--wide-width) + 2 * var(--spacing-5));
+		margin: 0 auto;
+		padding-inline: var(--spacing-5);
+	}
+
+	.frame {
+		aspect-ratio: 16 / 9;
+		border-radius: 16px;
+		overflow: hidden;
+	}
+
+	.frame :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	figcaption {
+		padding-top: var(--spacing-3);
+		font-family: var(--font-ui);
+		font-size: var(--font-size-sm);
+		color: var(--color-muted);
+	}
+</style>

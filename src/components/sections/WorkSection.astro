@@ -1,6 +1,6 @@
 ---
-import { Image } from "emdash/ui";
-import { getTextDir, t, type Locale } from "../../i18n/utils";
+import ProjectCard from "../ProjectCard.astro";
+import { t, type Locale } from "../../i18n/utils";
 
 interface Props {
 	/** Each project carries the locale it lives in — an untranslated project is
@@ -18,27 +18,9 @@ const { featuredProjects, locale } = Astro.props;
 			<h2 class="section-title">{t("projects.heading", locale)}</h2>
 			<a href={`/${locale}/projects`} class="more-link">{t("projects.viewAll", locale)}</a>
 		</div>
-		<div class="projects">
-			{featuredProjects.map(({ entry: project, locale: entryLocale }, i) => (
-				<a
-					dir={getTextDir(project.data.title)}
-					href={`/${entryLocale}/projects/${project.id}`}
-					class:list={["project", { "project-lead": i === 0, "on-ink": i === 0 }]}
-				>
-					{project.data.featured_image && (
-						<div class="project-image"><Image image={project.data.featured_image} /></div>
-					)}
-					<div class="project-text">
-						<h3>{project.data.title}</h3>
-						<p>{project.data.summary}</p>
-						<ul class="project-meta">
-							{project.data.year && <li>{project.data.year}</li>}
-							{entryLocale !== locale && (
-								<li>{t(entryLocale === "ar" ? "project.onlyInArabic" : "project.onlyInEnglish", locale)}</li>
-							)}
-						</ul>
-					</div>
-				</a>
+		<div class="project-grid">
+			{featuredProjects.map(({ entry, locale: entryLocale }, i) => (
+				<ProjectCard project={entry} locale={locale} entryLocale={entryLocale} lead={i === 0} heading="h3" />
 			))}
 		</div>
 	</div>
@@ -53,98 +35,5 @@ const { featuredProjects, locale } = Astro.props;
 		padding-bottom: var(--spacing-4);
 		margin-bottom: var(--spacing-8);
 		border-bottom: 1px solid var(--color-text);
-	}
-
-	.projects {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: clamp(2rem, 3vw, 2.5rem) 1.75rem;
-	}
-
-	.project {
-		text-decoration: none;
-	}
-
-	.project-image {
-		aspect-ratio: 16 / 9;
-		margin-bottom: var(--spacing-4);
-		border-radius: 12px;
-		overflow: hidden;
-	}
-
-	.project-image :global(img) {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	h3 {
-		font-family: var(--font-display);
-		font-size: clamp(1.375rem, 2.2vw, 1.75rem);
-		line-height: 1.4;
-		text-wrap: balance;
-	}
-
-	.project:hover h3 {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 6px;
-	}
-
-	.project p {
-		margin-top: var(--spacing-2);
-		line-height: 1.75;
-		color: var(--color-text-secondary);
-	}
-
-	.project-meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-2);
-		margin-top: var(--spacing-4);
-		padding: 0;
-		list-style: none;
-	}
-
-	.project-meta li {
-		padding: 0.375rem 0.8125rem;
-		font-size: var(--font-size-sm);
-		line-height: 1.4;
-		border-radius: 99px;
-		background: var(--color-bg-subtle);
-	}
-
-	/* Newest project: wide black card */
-	.project-lead {
-		grid-column: 1 / -1;
-		display: grid;
-		grid-template-columns: 1.55fr 1fr;
-		border-radius: 16px;
-		overflow: hidden;
-	}
-
-	.project-lead .project-image {
-		margin: 0;
-		border-radius: 0;
-	}
-
-	.project-lead .project-text {
-		align-self: center;
-		padding: clamp(1.5rem, 3vw, 2.625rem);
-	}
-
-	.project-lead h3 {
-		font-size: clamp(1.5rem, 2.6vw, 2.125rem);
-	}
-
-	.project-lead .project-meta li {
-		background: var(--color-surface);
-	}
-
-	@media (max-width: 820px) {
-		.projects,
-		.project-lead {
-			grid-template-columns: minmax(0, 1fr);
-		}
 	}
 </style>

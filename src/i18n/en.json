@@ -8,7 +8,7 @@
 		"about": "About",
 		"projects": "Work",
 		"skills": "Skills",
-		"blog": "blog",
+		"blog": "Blog",
 		"contact": "Contact",
 		"faq": "FAQ",
 		"menu": "Menu",
@@ -28,19 +28,17 @@
 		}
 	},
 	"writing": {
+		"next": "Up next",
 		"heading": "From the notebook",
 		"subheading": "Essays, walkthroughs, and notes from the field.",
 		"viewAll": "Read all posts",
 		"author": "Author",
-		"authors": "Authors",
 		"published": "Published",
-		"min": "min",
 		"readingTime": "Reading time",
 		"tags": "Tags",
 		"onThisPage": "On this page",
 		"continueReading": "Continue reading",
 		"readAlso": "Read also",
-		"related": "Related posts",
 		"share": "Share",
 		"linkCopied": "Link copied",
 		"updated": "Last updated",
@@ -64,6 +62,9 @@
 		"bio3": "Beyond the project work, this blog covers backend engineering, AI tooling, and the developer ecosystem forming around protocols like MCP — informed by a background that includes teaching Object-Oriented Programming at Hajjah University and writing technical research for academic and engineering audiences."
 	},
 	"projects": {
+		"all": "All",
+		"filter": "Filter by tag",
+		"intro": "A selection of projects spanning backend systems, AI tooling, and serverless infrastructure.",
 		"section": "Projects",
 		"heading": "Selected work",
 		"viewAll": "View all work",
@@ -135,6 +136,7 @@
 		}
 	},
 	"faq": {
+		"description": "Answers to common questions about Dawood Saleh and this work.",
 		"heading": "Frequently asked questions",
 		"viewAll": "View all FAQs"
 	},
@@ -196,12 +198,8 @@
 		"licenseAlJazeera": "The Al Jazeera font license restricts modification and redistribution — personal use only."
 	},
 	"project": {
-		"viewWork": "View Project",
 		"viewLive": "Live site",
 		"moreWork": "Other projects",
-		"kicker": "Project",
-		"year": "Year",
-		"client": "Client",
 		"stack": "Stack",
 		"ctaText": "Want something like this for your team? I usually ship a first version within two weeks.",
 		"ctaButton": "Get in touch",
@@ -211,6 +209,7 @@
 		"onlyInEnglish": "English only"
 	},
 	"archive": {
+		"count": "Articles: {count}",
 		"category": "Category",
 		"tag": "Tag",
 		"noPostsCategory": "No posts found in this category.",
@@ -218,11 +217,13 @@
 		"postsTitle": "Posts tagged with",
 		"categoryTitle": "Posts categorized in",
 		"postsDesc": "Browse all posts related to",
-		"categoryDesc": "Browse all posts in category",
-		"postSingular": "post",
-		"postPlural": "posts"
+		"categoryDesc": "Browse all posts in category"
 	},
 
+	"code": {
+		"copy": "Copy",
+		"copied": "Copied"
+	},
 	"common": {
 		"clear": "clear"
 	},
