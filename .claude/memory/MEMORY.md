@@ -9,6 +9,7 @@
 
 ## Project
 - [project-redesign-black-cream](project-redesign-black-cream.md) — Claude + Svelte look, black primary; homepage and inner pages done
+- [project-performance](project-performance.md) — page cache per deploy, Worker next to D1, favicon setting, baseline timings
 - [project-pending-followups](project-pending-followups.md) — deploy/verify mcp, IndexNow prefix bug, emdash 1.x upgrade, gitignored .claude docs
 
 ## Reference

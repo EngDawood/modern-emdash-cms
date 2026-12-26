@@ -26,6 +26,10 @@ Cloudflare Worker (src/worker.ts)
 
 `src/worker.ts` is the Worker entry point. It routes `/mcp` requests to `handleMcp(request, env)` (stateless proxy in `src/mcp/index.ts`). All other requests fall through to Astro's server handler.
 
+**Page cache:** `src/worker.ts` keeps rendered pages in `caches.default` for 24h and re-renders them in the background after 60s. The cache key includes the deploy version (`CF_VERSION_METADATA` binding), because old HTML points to hashed CSS files that a new deploy deletes. Browsers get `max-age=0` for HTML for the same reason.
+
+**Placement:** `wrangler.prod.jsonc` runs the Worker next to D1 (London) with `placement.region`, since each render makes many D1 and R2 round trips. Do not enable D1 read replicas together with it. `coalesce: true` in `astro.config.mjs` batches reads issued together.
+
 ### Domains
 
 One Worker serves two hosts:
@@ -127,7 +131,7 @@ The site is black and cream with a coral accent (`--ink #141413`, background `#f
 - `ArchivePage` picks its layout: collections whose entries have `lesson_number` or `order_number` become a numbered index in that order (`src/utils/reading-order.ts`), all others the newspaper plus rows grouped by month.
 - Global classes in `global.css`: `.section-inner`, `.section-title`, `.more-link`, `.btn*`, `.pills`, `.project-grid`, `.form-field`, `.form-error`.
 
-Homepage order (`src/components/HomePage.astro`): hero (black, runs behind the header), work (one wide card + two), writing (black newspaper front page: lead story between two columns), library (MCP lessons and skills as a printed table of contents), about, FAQ, contact (coral), footer (black). The hero portrait is `public/portrait-{640,1024}.webp`.
+Homepage order (`src/components/HomePage.astro`): hero (black, runs behind the header), work (one wide card + two), writing (black newspaper front page: lead story between two columns), library (MCP lessons and skills as a printed table of contents), about, FAQ, contact (coral), footer (black). The hero portrait is `public/portrait-{640,800,1024}.avif`, with `portrait-{640,1024}.webp` as fallback. Pass `priority` to `Image` for the first image of a page.
 
 ### Code Blocks and Mermaid
 

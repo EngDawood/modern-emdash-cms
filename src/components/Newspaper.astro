@@ -41,7 +41,7 @@ const Heading = isPage ? "h2" : "h3";
 			<div class="front">
 				<a href={`/${locale}/${section}/${lead.id}`} class="lead" dir={getTextDir(lead.data.title)}>
 					{lead.data.featured_image && (
-						<div class="lead-image"><Image image={lead.data.featured_image} /></div>
+						<div class="lead-image"><Image image={lead.data.featured_image} priority={isPage} /></div>
 					)}
 					<Heading class="heading">{lead.data.title}</Heading>
 					{lead.data.excerpt && <p>{lead.data.excerpt}</p>}

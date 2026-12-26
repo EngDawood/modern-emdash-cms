@@ -12,9 +12,11 @@ interface Props {
 	/** Wide black card, for the first project of a page */
 	lead?: boolean;
 	heading?: "h2" | "h3";
+	/** First image of the page: load it early */
+	priority?: boolean;
 }
 
-const { project, locale, entryLocale = locale, tags = [], lead = false, heading: Heading = "h2" } = Astro.props;
+const { project, locale, entryLocale = locale, tags = [], lead = false, heading: Heading = "h2", priority = false } = Astro.props;
 const { title, summary, year, client, featured_image: image } = project.data;
 ---
 
@@ -23,7 +25,7 @@ const { title, summary, year, client, featured_image: image } = project.data;
 	href={`/${entryLocale}/projects/${project.id}`}
 	class:list={["project", { "project-lead": lead, "on-ink": lead }]}
 >
-	{image && <div class="project-image"><Image image={image} /></div>}
+	{image && <div class="project-image"><Image image={image} priority={priority} /></div>}
 	<div class="project-text">
 		<Heading class="title">{title}</Heading>
 		<p>{summary}</p>

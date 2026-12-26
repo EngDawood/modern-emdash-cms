@@ -85,7 +85,7 @@ export default defineConfig({
 			// the passkey rpId remains engdawood.com (valid on the subdomain too).
 			siteUrl: "https://engdawood.com",
 			allowedOrigins: ["https://cms.engdawood.com"],
-			database: d1({ binding: "DB", session: "auto" }),
+			database: d1({ binding: "DB", session: "auto", coalesce: true }),
 			storage: r2({ binding: "MEDIA" }),
 			// Adds a "From URL" tab to the media picker that downloads what you
 			// paste into R2 and the media library, instead of hotlinking it the way
