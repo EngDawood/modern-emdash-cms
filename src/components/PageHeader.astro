@@ -1,0 +1,65 @@
+---
+interface Props {
+	title: string;
+	/** Small line above the title, e.g. "Tag" */
+	label?: string;
+	intro?: string;
+}
+
+const { title, label, intro } = Astro.props;
+---
+
+<header class="page-header on-ink">
+	<div class="page-header-inner">
+		{label && <p class="label">{label}</p>}
+		<h1>{title}</h1>
+		{intro && <p class="intro">{intro}</p>}
+		<slot />
+	</div>
+</header>
+
+<style>
+	/* The black runs up behind the floating header */
+	.page-header {
+		margin-top: calc(-1 * var(--nav-height));
+		padding-top: var(--nav-height);
+	}
+
+	/* Nothing below it (404, sign up): fill the page */
+	.page-header:only-child {
+		min-height: calc(100vh - 300px);
+	}
+
+	.page-header-inner {
+		max-width: calc(var(--wide-width) + 2 * var(--spacing-5));
+		margin: 0 auto;
+		padding: clamp(2.5rem, 6vw, 5rem) var(--spacing-5) clamp(2rem, 4.5vw, 3.75rem);
+		font-family: var(--font-ui);
+	}
+
+	.label {
+		margin-bottom: var(--spacing-2);
+		color: var(--color-muted);
+	}
+
+	h1 {
+		font-family: var(--font-display);
+		font-size: clamp(2.5rem, 6.4vw, 5.25rem);
+		line-height: 1.25;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+
+	html[dir="ltr"] h1 {
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+	}
+
+	.intro {
+		max-width: 34em;
+		margin-top: var(--spacing-5);
+		font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+		line-height: 1.75;
+		color: var(--color-text-secondary);
+	}
+</style>

@@ -1,7 +1,7 @@
 ---
 import ArticlePage from "../../../components/ArticlePage.astro";
 import { resolveLocalizedEntry } from "../../../utils/i18n-content";
-import { getRoutableCollection } from "../../../utils/routable-collection";
+import { collectionTitle, getRoutableCollection } from "../../../utils/routable-collection";
 import { locales, type Locale } from "../../../i18n/utils";
 
 // Catch-all article page for collections without their own route files.
@@ -39,6 +39,7 @@ Astro.cache.set(cacheHint);
 	entry={entry}
 	collection={info.slug}
 	section={info.slug}
+	sectionTitle={collectionTitle(info, locale)}
 	locale={locale}
 	slug={slug}
 	comments={info.commentsEnabled}

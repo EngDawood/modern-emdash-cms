@@ -7,12 +7,14 @@
  */
 import { Code } from "emdash/ui";
 import { render } from "pele";
+import { getLocaleFromPath, t } from "../i18n/utils";
 
 interface Props {
 	node: { _type: "code"; _key: string; code: string; language?: string; filename?: string };
 }
 
 const { node } = Astro.props;
+const locale = getLocaleFromPath(Astro.url.pathname);
 
 let svg: string | null = null;
 if (node?.language?.toLowerCase() === "mermaid" && node.code) {
@@ -25,9 +27,92 @@ if (node?.language?.toLowerCase() === "mermaid" && node.code) {
 ---
 
 {/* Code is always left-to-right; inheriting the Arabic page's RTL direction scrambles punctuation (`{"a": 1}` shows as `{a": 1"}`). */}
-{svg ? <figure class="mermaid-diagram" dir="ltr" set:html={svg} /> : <div dir="ltr"><Code node={node} /></div>}
+{svg ? (
+	<figure class="mermaid-diagram" dir="ltr" set:html={svg} />
+) : (
+	<div class="code" dir="ltr">
+		<Code node={node} />
+		<button type="button" data-copy-code data-copied={t("code.copied", locale)}>{t("code.copy", locale)}</button>
+	</div>
+)}
+
+<script>
+	document.querySelectorAll<HTMLButtonElement>("[data-copy-code]").forEach((btn) => {
+		btn.addEventListener("click", async () => {
+			const code = btn.parentElement?.querySelector("pre")?.textContent;
+			if (!code) return;
+			await navigator.clipboard.writeText(code);
+			const original = btn.textContent;
+			btn.textContent = btn.dataset.copied ?? original;
+			setTimeout(() => { btn.textContent = original; }, 1600);
+		});
+	});
+</script>
 
 <style>
+	/* Dark in both themes, like a terminal */
+	.code {
+		position: relative;
+		margin: 1.75em 0;
+		border: 1px solid #3b3833;
+		border-radius: 12px;
+		overflow: hidden;
+		background: #141413;
+	}
+
+	.code > :global(.emdash-code) {
+		margin: 0;
+	}
+
+	.code > :global(.emdash-code .emdash-code-filename) {
+		padding: 0.875rem 1.25rem;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		color: #a09d96;
+		background: none;
+		border-bottom: 1px solid #3b3833;
+		border-radius: 0;
+	}
+
+	.code > :global(.emdash-code pre) {
+		padding: 1.25rem;
+		line-height: 1.75;
+		color: #ece7dc;
+		background: none;
+	}
+
+	.code > :global(.emdash-code pre:first-child) {
+		padding-top: 3.25rem;
+	}
+
+	.code > :global(.emdash-code code) {
+		font-family: var(--font-mono);
+		color: inherit;
+	}
+
+	.code button {
+		position: absolute;
+		top: 0;
+		right: 0;
+		min-height: 46px;
+		padding-inline: 1.25rem;
+		font: 500 0.8125rem var(--font-ui);
+		color: #ece7dc;
+		background: none;
+		border: 0;
+		cursor: pointer;
+	}
+
+	.code button:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.code button:focus-visible {
+		outline-color: #b9d6f2;
+		outline-offset: -4px;
+	}
+
 	.mermaid-diagram {
 		margin: 2rem 0;
 		padding: 1.25rem;
@@ -35,7 +120,7 @@ if (node?.language?.toLowerCase() === "mermaid" && node.code) {
 		text-align: center;
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
-		border-radius: 0.5rem;
+		border-radius: 12px;
 		/* Pele reads these at paint time, so diagrams follow the site's light/dark theme. */
 		--pele-bg: var(--color-surface);
 		--pele-fg: var(--color-text);

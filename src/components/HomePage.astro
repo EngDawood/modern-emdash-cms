@@ -1,9 +1,10 @@
 ---
-import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
+import { getEmDashCollection, getEmDashEntry } from "emdash";
 import { getListingEntries } from "../utils/i18n-content";
 import Base from "../layouts/Base.astro";
 import { t, type Locale } from "../i18n/utils";
-import { submitContactForm } from "../utils/contact-form";
+import { readingOrder } from "../utils/reading-order";
+import { contactEmail } from "../utils/contact-form";
 import HeroSection from "./sections/HeroSection.astro";
 import WorkSection from "./sections/WorkSection.astro";
 import WritingSection from "./sections/WritingSection.astro";
@@ -18,8 +19,7 @@ interface Props {
 
 const { locale } = Astro.props;
 
-const [settings, { entries: projects, cacheHint }, { entries: posts }, { entries: skills, cacheHint: skillsCacheHint }, { entries: lessons, cacheHint: mcpCacheHint }, { entry: faqPage, cacheHint: faqCacheHint }] = await Promise.all([
-	getSiteSettings(),
+const [{ entries: projects, cacheHint }, { entries: posts }, { entries: skills, cacheHint: skillsCacheHint }, { entries: lessons, cacheHint: mcpCacheHint }, { entry: faqPage, cacheHint: faqCacheHint }] = await Promise.all([
 	getListingEntries("projects", locale, { limit: 3 }),
 	getEmDashCollection("posts", { locale, orderBy: { published_at: "desc" }, limit: 5 }),
 	getListingEntries("skills", locale, { limit: 3 }),
@@ -42,43 +42,10 @@ const featuredProjects = projects;
 const recentPosts = posts;
 
 // The skills library and the MCP course read in their own order, not by publish date
-const featuredSkills = [...skills].sort(
-	(a, b) => (a.entry.data.order_number ?? 99) - (b.entry.data.order_number ?? 99),
-);
-const featuredLessons = [...lessons].sort(
-	(a, b) => (a.entry.data.lesson_number ?? 99) - (b.entry.data.lesson_number ?? 99),
-);
-
-const email = "eng.dawoodsaleh@gmail.com";
-const telegram = "https://t.me/Daw5d";
-const github = settings.social?.github ?? "https://github.com/EngDawood";
-const linkedin = settings.social?.linkedin ?? "https://www.linkedin.com/in/dawood3";
-const twitter = settings.social?.twitter ?? "https://x.com/dawo5d";
-
-// Contact form state
-let formStatus: "idle" | "success" | "error" = "idle";
-let formMessage = "";
-
-if (Astro.request.method === "POST") {
-	const formData = await Astro.request.formData().catch(() => null);
-	const name = formData?.get("name")?.toString() || "";
-	const emailVal = formData?.get("email")?.toString() || "";
-	const message = formData?.get("message")?.toString() || "";
-
-	if (!name || !emailVal || !emailVal.includes("@") || !message) {
-		formStatus = "error";
-		formMessage = t("contact.form.error", locale);
-	} else {
-		const result = await submitContactForm(Astro.url, "contact", {
-			name,
-			email: emailVal,
-			message,
-			_hp: formData?.get("_hp")?.toString() || "",
-		});
-		formStatus = result.status;
-		formMessage = t(result.status === "success" ? "contact.form.success" : "contact.form.error", locale);
-	}
-}
+const byOrder = (items: typeof skills) =>
+	items.toSorted((a, b) => (readingOrder(a.entry) ?? 99) - (readingOrder(b.entry) ?? 99));
+const featuredSkills = byOrder(skills);
+const featuredLessons = byOrder(lessons);
 ---
 
 <Base
@@ -106,7 +73,7 @@ if (Astro.request.method === "POST") {
 
 	<AboutSection
 		locale={locale}
-		email={email}
+		email={contactEmail}
 	/>
 
 	<FaqTeaserSection
@@ -114,14 +81,5 @@ if (Astro.request.method === "POST") {
 		locale={locale}
 	/>
 
-	<ContactSection
-		locale={locale}
-		email={email}
-		github={github}
-		linkedin={linkedin}
-		telegram={telegram}
-		twitter={twitter}
-		formStatus={formStatus}
-		formMessage={formMessage}
-	/>
+	<ContactSection locale={locale} />
 </Base>

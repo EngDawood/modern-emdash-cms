@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
 import { getLocaleFromPath, homePath, t } from "../i18n/utils";
 
 // `originPathname` is the URL the visitor actually requested — pages rewrite
@@ -8,95 +9,19 @@ const locale = getLocaleFromPath(Astro.originPathname);
 ---
 
 <Base title={t("notFound.title", locale)} locale={locale}>
-	<div class="not-found">
-		<span class="not-found-code">404</span>
-		<h1>{t("notFound.title", locale)}</h1>
-		<p>{t("notFound.subtitle", locale)}</p>
-		<div class="not-found-links">
-			<a href={homePath(locale)} class="link-primary">{t("notFound.goHome", locale)}</a>
-			<a href={`/${locale}/projects`} class="link-secondary">{t("notFound.viewWork", locale)}</a>
+	<PageHeader label="404" title={t("notFound.title", locale)} intro={t("notFound.subtitle", locale)}>
+		<div class="links">
+			<a href={homePath(locale)} class="btn btn-primary">{t("notFound.goHome", locale)}</a>
+			<a href={`/${locale}/projects`} class="btn btn-ghost">{t("notFound.viewWork", locale)}</a>
 		</div>
-	</div>
+	</PageHeader>
 </Base>
 
 <style>
-	.not-found {
-		text-align: center;
-		padding: var(--spacing-4xl) var(--spacing-lg);
-		max-width: var(--max-width);
-		margin: 0 auto;
-	}
-
-	.not-found-code {
-		display: block;
-		font-family: var(--font-serif);
-		font-size: 8rem;
-		font-weight: 500;
-		line-height: 1;
-		color: var(--color-border);
-		margin-bottom: var(--spacing-lg);
-	}
-
-	.not-found h1 {
-		font-family: var(--font-serif);
-		font-size: var(--font-size-2xl);
-		font-weight: 500;
-		margin-bottom: var(--spacing-sm);
-	}
-
-	.not-found p {
-		color: var(--color-muted);
-		margin-bottom: var(--spacing-2xl);
-	}
-
-	.not-found-links {
+	.links {
 		display: flex;
-		gap: var(--spacing-md);
-		justify-content: center;
-	}
-
-	.link-primary {
-		padding: var(--spacing-sm) var(--spacing-lg);
-		font-size: var(--font-size-sm);
-		color: var(--color-bg);
-		background: var(--color-text);
-		text-decoration: none;
-		border-radius: var(--radius);
-		transition:
-			background var(--transition-fast),
-			transform var(--transition-fast);
-	}
-
-	.link-primary:hover {
-		background: var(--color-accent);
-		color: var(--color-on-accent);
-		transform: translateY(-1px);
-	}
-
-	.link-secondary {
-		padding: var(--spacing-sm) var(--spacing-lg);
-		font-size: var(--font-size-sm);
-		color: var(--color-text);
-		text-decoration: none;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius);
-		transition:
-			border-color var(--transition-fast),
-			transform var(--transition-fast);
-	}
-
-	.link-secondary:hover {
-		border-color: var(--color-text);
-		transform: translateY(-1px);
-	}
-
-	@media (max-width: 480px) {
-		.not-found-code {
-			font-size: 5rem;
-		}
-
-		.not-found-links {
-			flex-direction: column;
-		}
+		flex-wrap: wrap;
+		gap: var(--spacing-3);
+		margin-top: var(--spacing-8);
 	}
 </style>

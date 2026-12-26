@@ -1,5 +1,6 @@
 import { getCollectionInfo, SchemaRegistry } from "emdash";
 import { getDb } from "emdash/runtime";
+import { t, type Locale } from "../i18n/utils";
 
 /**
  * Collections with hand-written routes, sitemap/feed/llms.txt entries and
@@ -21,6 +22,13 @@ export async function getRoutableCollection(slug: string | undefined) {
 	if (!slug) return null;
 	const info = await getCollectionInfo(slug);
 	return info && isCatchAll(info) ? info : null;
+}
+
+/** Name shown to visitors: the translated `nav.<slug>` label, or the admin label. */
+export function collectionTitle(info: { slug: string; label: string }, locale: Locale): string {
+	const key = `nav.${info.slug}`;
+	const label = t(key, locale);
+	return label === key ? info.label : label;
 }
 
 /**

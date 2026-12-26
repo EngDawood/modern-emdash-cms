@@ -420,18 +420,14 @@ const { templates, families, weights, formats, title, license, licenseLink, lice
 
 <style>
 	.fd {
-		--fd-ui: var(--font-sans);
+		--fd-ui: var(--font-ui);
 		margin: 2.5em 0;
 		padding: var(--spacing-6);
 		background: var(--color-bg-subtle);
 		border: 1px solid var(--color-border-subtle);
-		border-radius: var(--radius-lg);
+		border-radius: 16px;
 		font-size: var(--font-size-base);
 		line-height: 1.6;
-	}
-
-	:global(html[dir="rtl"]) .fd {
-		--fd-ui: var(--font-arabic-sans);
 	}
 
 	.fd-head {
@@ -440,10 +436,8 @@ const { templates, families, weights, formats, title, license, licenseLink, lice
 
 	.fd-kicker {
 		display: block;
-		font-family: var(--font-mono);
-		font-size: 11px;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		font-family: var(--fd-ui);
+		font-size: 0.875rem;
 		color: var(--color-accent);
 	}
 
@@ -465,10 +459,8 @@ const { templates, families, weights, formats, title, license, licenseLink, lice
 	.fd-label {
 		display: block;
 		margin-bottom: var(--spacing-2);
-		font-family: var(--font-mono);
-		font-size: 11px;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+		font-family: var(--fd-ui);
+		font-size: 0.875rem;
 		color: var(--color-muted);
 	}
 
@@ -481,7 +473,7 @@ const { templates, families, weights, formats, title, license, licenseLink, lice
 		color: var(--color-text);
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius);
+		border-radius: 8px;
 		cursor: pointer;
 	}
 
@@ -518,7 +510,7 @@ const { templates, families, weights, formats, title, license, licenseLink, lice
 		padding: 7px 12px;
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius);
+		border-radius: 8px;
 		transition:
 			color var(--transition-fast),
 			border-color var(--transition-fast),
@@ -556,7 +548,7 @@ const { templates, families, weights, formats, title, license, licenseLink, lice
 		padding: 10px 12px;
 		background: var(--color-surface);
 		border: 1px solid var(--color-border-subtle);
-		border-radius: var(--radius);
+		border-radius: 8px;
 		font-family: var(--font-mono);
 		font-size: 12.5px;
 		line-height: 1.5;
@@ -582,7 +574,7 @@ const { templates, families, weights, formats, title, license, licenseLink, lice
 		background: transparent;
 		color: var(--color-text);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-lg);
+		border-radius: 16px;
 		cursor: pointer;
 		transition:
 			background var(--transition-fast),

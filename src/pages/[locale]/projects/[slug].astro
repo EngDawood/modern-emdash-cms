@@ -4,12 +4,16 @@ import {
 	getContentAlternates,
 	resolveLocalizedEntry,
 } from "../../../utils/i18n-content";
-import { Image, PortableText } from "emdash/ui";
+import { PortableText } from "emdash/ui";
 import Base from "../../../layouts/Base.astro";
+import ArrowIcon from "../../../components/ArrowIcon.astro";
 import CustomBlock from "../../../components/CustomBlock.astro";
 import CodeBlock from "../../../components/CodeBlock.astro";
+import EntryBody from "../../../components/EntryBody.astro";
+import EntryHeader from "../../../components/EntryHeader.astro";
 import FontDownloader from "../../../components/FontDownloader.astro";
 import ProjectCard from "../../../components/ProjectCard.astro";
+import ShareButton from "../../../components/ShareButton.astro";
 import { locales, type Locale, defaultLocale, t } from "../../../i18n/utils";
 
 // Validate locale
@@ -47,7 +51,7 @@ const [{ entries: allProjects }, stack, alternates] = await Promise.all([
 	getEntryTerms("projects", project.data.id, "tag"),
 	getContentAlternates("projects", project.data.id, (s) => `/projects/${s}`),
 ]);
-const otherProjects = allProjects.filter((p) => p.id !== project.id).slice(0, 3);
+const otherProjects = allProjects.filter((p) => p.id !== project.id).slice(0, 2);
 
 // Parse gallery if present
 const gallery = project.data.gallery as
@@ -60,9 +64,6 @@ function getImageSrc(img: unknown): string | undefined {
 	const image = img as Record<string, unknown>;
 	return typeof image.src === "string" ? image.src : undefined;
 }
-
-const dateline = [project.data.year, project.data.client].filter(Boolean);
-const coverAlt = project.data.featured_image?.alt;
 
 // A paragraph holding just `{{font-downloader}}` (Thmanyah) or
 // `{{font-downloader:al-jazeera}}` is replaced by the live font panel, so an
@@ -102,721 +103,126 @@ const contentAfter = markerIndex >= 0 ? contentBlocks!.slice(markerIndex + 1) : 
 	alternates={alternates}
 	locale={locale}
 >
-	<article class="project">
-		{
-			project.data.featured_image && (
-				<figure class="project-cover" {...project.edit.featured_image}>
-					<div class="cover-frame">
-						<Image image={project.data.featured_image} />
-					</div>
-					{coverAlt && <figcaption class="cover-caption">{coverAlt}</figcaption>}
-				</figure>
-			)
-		}
+	<article>
+		<EntryHeader
+			title={project.data.title}
+			dek={project.data.summary}
+			cover={project.data.featured_image}
+			edit={{ title: project.edit.title, dek: project.edit.summary, cover: project.edit.featured_image }}
+		>
+			<Fragment slot="meta">
+				<a href={`/${locale}/projects`}>{t("nav.projects", locale)}</a>
+				{project.data.year && <span {...project.edit.year}>{project.data.year}</span>}
+				{project.data.client && <span {...project.edit.client}>{project.data.client}</span>}
+			</Fragment>
+			{project.data.url && (
+				<a href={project.data.url} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+					{t("project.viewLive", locale)}<ArrowIcon />
+				</a>
+			)}
+			<ShareButton locale={locale} />
+		</EntryHeader>
 
-		<div class="project-grid">
-			<aside class="rail rail-start">
-				<div class="rail-sticky">
-					{
-						project.data.year && (
-							<div class="rail-section rail-section--first">
-								<div class="rail-label">{t("project.year", locale)}</div>
-								<div class="rail-value" {...project.edit.year}>
-									{project.data.year}
-								</div>
-							</div>
-						)
-					}
-					{
-						project.data.client && (
-							<div class="rail-section">
-								<div class="rail-label">{t("project.client", locale)}</div>
-								<div class="rail-value" {...project.edit.client}>
-									{project.data.client}
-								</div>
-							</div>
-						)
-					}
-					{
-						stack.length > 0 && (
-							<div class="rail-section">
-								<div class="rail-label">{t("project.stack", locale)}</div>
-								<div class="rail-stack">
-									{stack.map((term) => (
-										<a href={`/${locale}/projects?tag=${term.slug}`} class="stack-chip">
-											{term.label}
-										</a>
-									))}
-								</div>
-							</div>
-						)
-					}
-					{
-						project.data.url && (
-							<div class="rail-links">
-								<a
-									href={project.data.url}
-									class="rail-link"
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									{t("project.viewLive", locale)}
-									<span class="rail-link-arrow" aria-hidden="true">↗</span>
-								</a>
-							</div>
-						)
-					}
+		<EntryBody locale={locale}>
+			<PortableText
+				value={contentBefore}
+				components={{ type: { customBlock: CustomBlock, code: CodeBlock } }}
+			/>
+			{markerIndex >= 0 && <FontDownloader locale={locale} kit={fontKit} />}
+			{contentAfter && (
+				<PortableText
+					value={contentAfter}
+					components={{ type: { customBlock: CustomBlock, code: CodeBlock } }}
+				/>
+			)}
+			{gallery && gallery.length > 0 && (
+				<div class="gallery" slot="after">
+					{gallery.map((img) => <img src={img.url} alt={img.alt || ""} loading="lazy" />)}
 				</div>
-			</aside>
-
-			<div class="project-main">
-				<header class="project-header">
-					<div class="project-kicker">{t("project.kicker", locale)}</div>
-					<h1 class="project-title" {...project.edit.title}>
-						{project.data.title}
-					</h1>
-					{
-						project.data.summary && (
-							<p class="project-dek" {...project.edit.summary}>
-								{project.data.summary}
-							</p>
-						)
-					}
-
-					<div class="dateline">
-						{
-							dateline.length > 0 && (
-								<span class="dateline-primary">{dateline.join(" · ")}</span>
-							)
-						}
-						<button
-							type="button"
-							class="pill-btn"
-							data-share
-							data-copied={t("writing.linkCopied", locale)}
-						>
-							{t("writing.share", locale)}
-						</button>
-					</div>
-				</header>
-
-				<div class="project-content" dir="auto">
-					<PortableText
-						value={contentBefore}
-						components={{ type: { customBlock: CustomBlock, code: CodeBlock } }}
-					/>
-					{markerIndex >= 0 && <FontDownloader locale={locale} kit={fontKit} />}
-					{
-						contentAfter && (
-							<PortableText
-								value={contentAfter}
-								components={{ type: { customBlock: CustomBlock, code: CodeBlock } }}
-							/>
-						)
-					}
-				</div>
-
-				{
-					gallery && gallery.length > 0 && (
-						<div class="project-gallery">
-							{gallery.map((img) => (
-								<div class="gallery-item">
-									<img src={img.url} alt={img.alt || ""} loading="lazy" />
-								</div>
-							))}
-						</div>
-					)
-				}
-
-				<div class="project-cta">
-					<p class="cta-text">{t("project.ctaText", locale)}</p>
-					<a href={`/${locale}/contact`} class="cta-btn">
-						{t("project.ctaButton", locale)}
-					</a>
-				</div>
-			</div>
-
-			<aside class="rail rail-end">
-				<div class="rail-sticky">
-					<nav class="toc" aria-label={t("writing.onThisPage", locale)}>
-						<div class="rail-label">{t("writing.onThisPage", locale)}</div>
-						<div class="toc-content" id="toc-content"></div>
-					</nav>
-				</div>
-			</aside>
-		</div>
+			)}
+			<Fragment slot="aside">
+				{stack.length > 0 && (
+					<section>
+						<h2>{t("project.stack", locale)}</h2>
+						<ul class="pills">
+							{stack.map((term) => <li><a href={`/${locale}/projects?tag=${term.slug}`}>{term.label}</a></li>)}
+						</ul>
+					</section>
+				)}
+			</Fragment>
+		</EntryBody>
 	</article>
 
-	{
-		otherProjects.length > 0 && (
-			<section class="more-projects">
-				<div class="more-inner">
-					<h2 class="rail-label">{t("project.moreWork", locale)}</h2>
-					<div class="more-grid">
-						{otherProjects.map((p) => (
-							<ProjectCard
-								title={p.data.title ?? "Untitled"}
-								summary={p.data.summary}
-								featuredImage={p.data.featured_image ?? ""}
-								href={`/${locale}/projects/${p.id}`}
-								client={p.data.client}
-								year={p.data.year}
-								locale={locale}
-							/>
-						))}
-					</div>
+	{otherProjects.length > 0 && (
+		<section class="more">
+			<div class="section-inner">
+				<h2 class="section-title">{t("project.moreWork", locale)}</h2>
+				<div class="project-grid">
+					{otherProjects.map((p) => <ProjectCard project={p} locale={locale} heading="h3" />)}
 				</div>
-			</section>
-		)
-	}
+			</div>
+		</section>
+	)}
 
-	<script>
-		function buildToc() {
-			const content = document.querySelector(".project-content");
-			const tocContainer = document.getElementById("toc-content");
-			if (!content || !tocContainer) return;
-
-			const headings = content.querySelectorAll("h2, h3");
-			if (headings.length === 0) {
-				const toc = document.querySelector(".toc") as HTMLElement | null;
-				if (toc) toc.style.display = "none";
-				return;
-			}
-
-			const list = document.createElement("ol");
-			list.className = "toc-list";
-
-			headings.forEach((heading, index) => {
-				if (!heading.id) heading.id = `heading-${index}`;
-				const li = document.createElement("li");
-				li.className =
-					heading.tagName === "H3" ? "toc-item toc-item--nested" : "toc-item";
-				const link = document.createElement("a");
-				link.href = `#${heading.id}`;
-				link.className = "toc-link";
-				link.textContent = heading.textContent;
-				li.appendChild(link);
-				list.appendChild(li);
-			});
-
-			tocContainer.appendChild(list);
-
-			const observer = new IntersectionObserver(
-				(entries) => {
-					entries.forEach((entry) => {
-						const id = entry.target.id;
-						const link = tocContainer.querySelector(`a[href="#${id}"]`);
-						if (link && entry.isIntersecting) {
-							tocContainer
-								.querySelectorAll(".toc-link")
-								.forEach((l) => l.classList.remove("active"));
-							link.classList.add("active");
-						}
-					});
-				},
-				{ rootMargin: "-80px 0px -80% 0px" }
-			);
-
-			headings.forEach((heading) => observer.observe(heading));
-		}
-
-		function wireShare() {
-			document.querySelectorAll<HTMLButtonElement>("[data-share]").forEach((btn) => {
-				btn.addEventListener("click", async () => {
-					const url = window.location.href;
-					if (navigator.share) {
-						try {
-							await navigator.share({ title: document.title, url });
-						} catch {
-							/* user dismissed the share sheet */
-						}
-						return;
-					}
-					try {
-						await navigator.clipboard.writeText(url);
-						const original = btn.textContent;
-						btn.textContent = btn.dataset.copied ?? original;
-						setTimeout(() => {
-							btn.textContent = original;
-						}, 1600);
-					} catch {
-						/* clipboard unavailable — nothing useful to fall back to */
-					}
-				});
-			});
-		}
-
-		buildToc();
-		wireShare();
-	</script>
+	<section class="cta">
+		<div class="section-inner">
+			<p>{t("project.ctaText", locale)}</p>
+			<a href={`/${locale}/contact`} class="btn btn-primary">{t("project.ctaButton", locale)}<ArrowIcon /></a>
+		</div>
+	</section>
 </Base>
 
 <style>
-	.project {
-		/* Inter in the source design; Thmanyah Sans is the self-hosted Arabic
-		   equivalent already loaded by the site. */
-		--ui: var(--font-sans);
-	}
-
-	.more-projects {
-		--ui: var(--font-sans);
-	}
-
-	:global(html[dir="rtl"]) .project,
-	:global(html[dir="rtl"]) .more-projects {
-		--ui: var(--font-arabic-sans);
-	}
-
-	/* ── Cover ── */
-	.project-cover {
-		max-width: var(--wide-width);
-		margin: 0 auto;
-		padding: var(--spacing-10) var(--spacing-6) 0;
-	}
-
-	.cover-frame {
-		aspect-ratio: 1248 / 702;
-		overflow: hidden;
-		background: var(--color-bg-subtle);
-	}
-
-	.cover-frame :global(img) {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.cover-caption {
-		padding-top: var(--spacing-2);
-		font-family: var(--ui);
-		font-size: var(--font-size-xs);
-		line-height: 1.5;
-		color: var(--color-muted);
-	}
-
-	/* ── Editorial 10-column grid ── */
-	.project-grid {
-		max-width: var(--wide-width);
-		margin: 0 auto;
-		padding: 3.5rem var(--spacing-6) 0;
+	.gallery {
 		display: grid;
-		grid-template-columns: repeat(10, 1fr);
-		gap: var(--spacing-8);
-		align-items: start;
-	}
-
-	.rail-start {
-		grid-column: 1 / span 2;
-	}
-
-	.project-main {
-		grid-column: 3 / span 6;
-		min-width: 0;
-	}
-
-	.rail-end {
-		grid-column: 9 / span 2;
-	}
-
-	.rail-sticky {
-		position: sticky;
-		top: calc(var(--nav-height) + var(--spacing-8));
-	}
-
-	/* ── Rail ── */
-	.rail-section {
-		margin-top: var(--spacing-6);
-	}
-
-	.rail-section--first {
-		margin-top: 0;
-	}
-
-	.rail-label {
-		font-family: var(--ui);
-		font-size: var(--font-size-xs);
-		font-weight: 500;
-		line-height: 1.5;
-		color: var(--color-muted);
-		margin: 0 0 var(--spacing-2);
-	}
-
-	.rail-value {
-		font-family: var(--ui);
-		font-size: 15px;
-		line-height: 1.6;
-		color: var(--color-text);
-	}
-
-	.rail-stack {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-
-	.stack-chip {
-		font-family: var(--font-mono);
-		font-size: 11px;
-		padding: 4px 8px;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius);
-		color: var(--color-text-secondary);
-		text-decoration: none;
-		transition: color var(--transition-fast), border-color var(--transition-fast);
-	}
-
-	.stack-chip:hover {
-		color: var(--color-text);
-		border-color: var(--color-muted);
-	}
-
-	.rail-links {
-		margin-top: var(--spacing-6);
-		padding-top: var(--spacing-5);
-		border-top: 1px solid var(--color-border-subtle);
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-2);
-	}
-
-	.rail-link {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		font-family: var(--ui);
-		font-size: 14px;
-		color: var(--color-accent);
-		text-decoration: none;
-	}
-
-	.rail-link:hover {
-		color: var(--color-accent-hover);
-	}
-
-	.rail-link-arrow {
-		font-family: var(--font-mono);
-		font-size: 11px;
-	}
-
-	/* ── Header ── */
-	.project-kicker {
-		font-family: var(--ui);
-		font-size: var(--font-size-xs);
-		font-weight: 500;
-		color: var(--color-accent);
-		margin-bottom: var(--spacing-4);
-	}
-
-	.project-title {
-		margin: 0;
-		font-size: 45px;
-		font-weight: 700;
-		line-height: 1.28;
-		letter-spacing: 0;
-		text-wrap: pretty;
-	}
-
-	.project-dek {
-		margin: var(--spacing-5) 0 0;
-		font-family: var(--ui);
-		font-size: 21.8px;
-		line-height: 1.45;
-		color: var(--color-text-secondary);
-		text-wrap: pretty;
-	}
-
-	.dateline {
-		margin-top: var(--spacing-5);
-		padding: var(--spacing-3) 0;
-		border-bottom: 1px solid var(--color-border);
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 		gap: var(--spacing-4);
-		flex-wrap: wrap;
+		margin-top: var(--spacing-10);
 	}
 
-	.dateline-primary {
-		font-family: var(--ui);
-		font-size: 15.5px;
-		line-height: 1.55;
-		color: var(--color-text);
-	}
-
-	.pill-btn {
-		margin-inline-start: auto;
-		font-family: var(--ui);
-		font-size: 13px;
-		padding: 7px 14px;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-lg);
-		background: transparent;
-		color: var(--color-text-secondary);
-		cursor: pointer;
-		transition: color var(--transition-fast), border-color var(--transition-fast);
-	}
-
-	.pill-btn:hover {
-		color: var(--color-text);
-		border-color: var(--color-muted);
-	}
-
-	/* ── Body ── */
-	.project-content {
-		font-size: 18px;
-		line-height: 1.85;
-	}
-
-	.project-content :global(p) {
-		margin: 0 0 1.15em;
-		unicode-bidi: plaintext;
-	}
-
-	.project-content :global(h2) {
-		font-size: 29.2px;
-		font-weight: 700;
-		line-height: 1.38;
-		margin: 2.35em 0 0.55em;
-		scroll-margin-top: calc(var(--nav-height) + var(--spacing-4));
-		unicode-bidi: plaintext;
-	}
-
-	.project-content :global(h3) {
-		font-family: var(--ui);
-		font-size: 18px;
-		font-weight: 600;
-		line-height: 1.6;
-		margin: 1.8em 0 0.4em;
-		scroll-margin-top: calc(var(--nav-height) + var(--spacing-4));
-		unicode-bidi: plaintext;
-	}
-
-	.project-content :global(blockquote) {
-		margin: 2em 0;
-		padding: var(--spacing-6) 28px;
-		background: var(--color-bg-subtle);
-		border-inline-start: 3px solid var(--color-accent);
-		color: var(--color-text-secondary);
-		font-size: 20px;
-		line-height: 1.7;
-	}
-
-	.project-content :global(blockquote p:last-child) {
-		margin-bottom: 0;
-	}
-
-	.project-content :global(pre) {
-		margin: 1.35em 0;
-		padding: var(--spacing-5);
-		background: var(--color-surface);
-		border: 1px solid var(--color-border-subtle);
-		border-radius: var(--radius-lg);
-		overflow-x: auto;
-		font-family: var(--font-mono);
-		font-size: 13.5px;
-		line-height: 1.75;
-		color: var(--color-text-secondary);
-		direction: ltr;
-		text-align: left;
-	}
-
-	.project-content :global(code) {
-		font-family: var(--font-mono);
-		font-size: 0.9em;
-		background: var(--color-surface);
-		padding: 0.2em 0.4em;
-		border-radius: var(--radius);
-	}
-
-	.project-content :global(pre code) {
-		background: none;
-		padding: 0;
-	}
-
-	.project-content :global(ul),
-	.project-content :global(ol) {
-		margin: 0 0 1.15em;
-		padding-inline-start: 22px;
-	}
-
-	.project-content :global(li) {
-		margin-bottom: 0.45em;
-	}
-
-	.project-content :global(img) {
-		margin: 2em 0;
-	}
-
-	.project-content :global(a) {
-		color: var(--color-accent);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-
-	/* ── Gallery ── */
-	.project-gallery {
-		margin-top: 2.25rem;
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: var(--spacing-4);
-	}
-
-	.gallery-item img {
+	.gallery img {
 		width: 100%;
 		aspect-ratio: 4 / 3;
 		object-fit: cover;
+		border-radius: 12px;
+	}
+
+	.more {
 		background: var(--color-bg-subtle);
 	}
 
-	/* ── CTA ── */
-	.project-cta {
-		margin-top: 3.5rem;
-		padding: var(--spacing-8);
-		background: var(--color-bg-subtle);
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: var(--spacing-6);
-		flex-wrap: wrap;
+	/* The pills are the band's own color otherwise */
+	.more :global(.project-meta li) {
+		background: var(--color-bg);
 	}
 
-	.cta-text {
-		margin: 0;
-		max-width: 380px;
-		font-size: var(--font-size-base);
-		line-height: 1.8;
-		color: var(--color-text-secondary);
-	}
-
-	.cta-btn {
-		display: inline-flex;
-		font-family: var(--ui);
-		font-size: 13px;
-		font-weight: 600;
-		background: var(--color-accent);
-		color: var(--color-on-accent);
-		padding: 10px 20px;
-		border-radius: var(--radius-lg);
-		text-decoration: none;
-		transition: background var(--transition-fast);
-	}
-
-	.cta-btn:hover {
-		background: var(--color-accent-hover);
-	}
-
-	/* ── TOC ── */
-	.toc-content :global(.toc-list) {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		border-inline-start: 1px solid var(--color-border);
-	}
-
-	.toc-content :global(.toc-item--nested) {
-		padding-inline-start: var(--spacing-3);
-	}
-
-	.toc-content :global(.toc-link) {
-		display: block;
-		padding: 6px 14px;
-		font-family: var(--ui);
-		font-size: 13.5px;
-		line-height: 1.43;
-		color: var(--color-text-secondary);
-		text-decoration: none;
-		border-inline-start: 1px solid transparent;
-		margin-inline-start: -1px;
-		transition: color var(--transition-fast), border-color var(--transition-fast);
-	}
-
-	.toc-content :global(.toc-link:hover),
-	.toc-content :global(.toc-link.active) {
-		color: var(--color-accent);
-		border-inline-start-color: var(--color-accent);
-	}
-
-	/* ── Other projects ── */
-	.more-projects {
-		margin-top: 5.5rem;
-		background: var(--color-bg-subtle);
-		border-top: 1px solid var(--color-border-subtle);
-	}
-
-	.more-inner {
-		max-width: var(--wide-width);
-		margin: 0 auto;
-		padding: var(--spacing-16) var(--spacing-6);
-	}
-
-	.more-inner .rail-label {
+	.more .section-title {
 		margin-bottom: var(--spacing-8);
 	}
 
-	.more-grid {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+	/* Coral in both themes, so its text and button stay black */
+	.cta {
+		--color-text: #141413;
+		--color-bg: #faf9f5;
+		--color-focus: #141413;
+		background: var(--coral);
+		color: var(--color-text);
+	}
+
+	.cta .section-inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
 		gap: var(--spacing-8);
+		padding-block: clamp(2.5rem, 5vw, 4rem);
 	}
 
-	@media (max-width: 1120px) {
-		.project-grid {
-			grid-template-columns: minmax(0, 760px);
-			justify-content: center;
-			gap: 0;
-		}
-
-		.rail-start,
-		.rail-end {
-			display: none;
-		}
-
-		.project-main {
-			grid-column: 1 / -1;
-		}
-
-		.project-title {
-			font-size: 38px;
-		}
-
-		.project-dek {
-			font-size: 19.5px;
-		}
-	}
-
-	@media (max-width: 900px) {
-		.project-cover {
-			padding: var(--spacing-6) var(--spacing-4) 0;
-		}
-
-		.project-grid {
-			padding: var(--spacing-8) var(--spacing-4) 0;
-		}
-
-		.more-inner {
-			padding: var(--spacing-12) var(--spacing-4);
-		}
-
-		.more-grid {
-			grid-template-columns: repeat(2, 1fr);
-		}
-	}
-
-	@media (max-width: 640px) {
-		.project-title {
-			font-size: 30px;
-		}
-
-		.project-dek {
-			font-size: 18px;
-		}
-
-		.project-gallery {
-			grid-template-columns: 1fr;
-		}
-
-		.more-grid {
-			grid-template-columns: 1fr;
-		}
+	.cta p {
+		max-width: 26em;
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+		line-height: 1.5;
+		text-wrap: balance;
 	}
 </style>

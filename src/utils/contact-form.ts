@@ -1,3 +1,5 @@
+export const contactEmail = "eng.dawoodsaleh@gmail.com";
+
 const SUBMIT_ENDPOINT = "/_emdash/api/plugins/emdash-forms/submit";
 
 /**

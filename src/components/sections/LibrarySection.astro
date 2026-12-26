@@ -1,5 +1,7 @@
 ---
-import { getTextDir, t, type Locale } from "../../i18n/utils";
+import { t, type Locale } from "../../i18n/utils";
+import { indexRow } from "../../utils/reading-order";
+import DottedIndex from "../DottedIndex.astro";
 
 /** Each entry carries the locale it lives in — an untranslated entry is
  * listed here but links to the locale that actually has it. */
@@ -17,16 +19,6 @@ const books = [
 	{ slug: "mcp", key: "mcpCourse", entries: featuredLessons },
 	{ slug: "skills", key: "skillLibrary", entries: featuredSkills },
 ].filter((book) => book.entries.length > 0);
-
-// Intl picks the right Arabic plural: 5 دقائق, but 15 دقيقة
-const minutes = new Intl.NumberFormat(locale === "ar" ? "ar-u-nu-latn" : "en", {
-	style: "unit",
-	unit: "minute",
-	unitDisplay: "long",
-});
-
-// Skill titles end with their package name, "(arabic-rtl-docs)"; the row has no room for it
-const shortTitle = (title: string) => title.replace(/\s*\([a-z0-9-]+\)\s*$/, "");
 ---
 
 {books.length > 0 && (
@@ -36,18 +28,7 @@ const shortTitle = (title: string) => title.replace(/\s*\([a-z0-9-]+\)\s*$/, "")
 				<section id={book.slug}>
 					<h2 class="section-title">{t(`${book.key}.heading`, locale)}</h2>
 					<p class="dek">{t(`${book.key}.subheading`, locale)}</p>
-					<ul class="toc">
-						{book.entries.map(({ entry, locale: entryLocale }) => (
-							<li>
-								<a href={`/${entryLocale}/${book.slug}/${entry.id}`} dir={getTextDir(entry.data.title)}>
-									<span class="toc-title">{shortTitle(entry.data.title)}</span>
-									<bdi class="toc-meta">
-										{entry.data.reading_minutes ? minutes.format(entry.data.reading_minutes) : entry.data.level}
-									</bdi>
-								</a>
-							</li>
-						))}
-					</ul>
+					<DottedIndex items={book.entries.map(({ entry, locale: entryLocale }) => indexRow(entry, `/${entryLocale}/${book.slug}/${entry.id}`, locale))} />
 					<a href={`/${locale}/${book.slug}`} class="more-link">{t(`${book.key}.viewAll`, locale)}</a>
 				</section>
 			))}
@@ -73,43 +54,7 @@ const shortTitle = (title: string) => title.replace(/\s*\([a-z0-9-]+\)\s*$/, "")
 		color: var(--color-text-secondary);
 	}
 
-	.toc {
-		padding: 0;
-		margin-bottom: var(--spacing-4);
-		list-style: none;
-	}
-
-	/* Printed table of contents: title, dotted leader, length */
-	.toc a {
-		display: flex;
-		align-items: baseline;
-		gap: var(--spacing-3);
-		padding-block: 0.8125rem;
-		text-decoration: none;
-	}
-
-	.toc a::before {
-		content: "";
-		order: 1;
-		flex: 1;
-		min-width: 1.5rem;
-		border-bottom: 2px dotted var(--color-muted);
-	}
-
-	.toc-title {
-		font-family: var(--font-display);
-		font-size: 1.25rem;
-		line-height: 1.55;
-	}
-
-	.toc-meta {
-		order: 2;
-		font-size: 0.9375rem;
-		color: var(--color-muted);
-		white-space: nowrap;
-	}
-
-	.toc a:hover .toc-title {
-		color: var(--color-accent);
+	.more-link {
+		margin-top: var(--spacing-4);
 	}
 </style>
