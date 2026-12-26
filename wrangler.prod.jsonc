@@ -18,6 +18,15 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
+	// D1 (London) and R2 (Western Europe) are far from many visitors, and a render
+	// makes many round trips to them, so run next to the data
+	"placement": {
+		"region": "aws:eu-west-2"
+	},
+	// Its id is part of the page cache key (src/worker.ts)
+	"version_metadata": {
+		"binding": "CF_VERSION_METADATA"
+	},
 	"d1_databases": [
 		{
 			"binding": "DB",

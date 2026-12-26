@@ -23,7 +23,7 @@ const { title, dek, cover, edit } = Astro.props;
 </header>
 {cover && (
 	<figure {...edit.cover}>
-		<div class="frame"><Image image={cover} /></div>
+		<div class="frame"><Image image={cover} priority /></div>
 		{cover.alt && <figcaption dir={getTextDir(cover.alt)}>{cover.alt}</figcaption>}
 	</figure>
 )}

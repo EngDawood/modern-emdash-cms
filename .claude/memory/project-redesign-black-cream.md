@@ -6,7 +6,7 @@ type: project
 
 The user compared four homepage prototypes built from VoltAgent/awesome-design-md and chose **Claude** for structure while keeping **Svelte**'s editorial elegance (newspaper front page, dotted table of contents). Primary color is black, like every.to. Layout inspiration: codybrowndesign.com. The spec is `DESIGN.md/engdawood.com.md`; the other files in `DESIGN.md/` belong to other sites, do not touch them.
 
-Batch 1 (homepage, header, footer, colors, fonts) merged in PR #89. Batch 2 (all inner pages) is on `feat/pensive-noether-atvp52`.
+Batch 1 (homepage, header, footer, colors, fonts) merged in PR #89. Batch 2 (all inner pages) merged in PR #90.
 
 Not redesigned: `/pricing` and the Hero, Features, Testimonials and Pricing blocks. They use undefined variables such as `--color-primary` and have no live content.
 

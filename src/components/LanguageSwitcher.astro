@@ -21,7 +21,7 @@ const switchUrl =
 const label = locale === "ar" ? "EN" : "عربي";
 ---
 
-<a href={switchUrl} class:list={["lang-switch", className]} aria-label={`Switch to ${otherLocale === "ar" ? "Arabic" : "English"}`}>
+<a href={switchUrl} class:list={["lang-switch", className]} aria-label={`${label}: switch to ${otherLocale === "ar" ? "Arabic" : "English"}`}>
 	{label}
 </a>
 

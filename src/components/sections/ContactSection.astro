@@ -15,9 +15,11 @@ const Title = isPage ? "h1" : "h2";
 const CardTitle = isPage ? "h2" : "h3";
 
 const { social } = await getSiteSettings();
-const github = social?.github ?? "https://github.com/EngDawood";
-const linkedin = social?.linkedin ?? "https://www.linkedin.com/in/dawood3";
-const twitter = social?.twitter ?? "https://x.com/dawo5d";
+// The admin accepts a full URL or just the username
+const profileUrl = (value: string, base: string) => (value.startsWith("http") ? value : base + value);
+const github = profileUrl(social?.github || "EngDawood", "https://github.com/");
+const linkedin = profileUrl(social?.linkedin || "dawood3", "https://www.linkedin.com/in/");
+const twitter = profileUrl(social?.twitter || "dawo5d", "https://x.com/");
 const telegram = "https://t.me/Daw5d";
 
 let formStatus: "idle" | "success" | "error" = "idle";

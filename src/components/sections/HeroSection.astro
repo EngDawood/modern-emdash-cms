@@ -8,6 +8,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const name = `${t("hero.firstName", locale)} ${t("hero.lastName", locale)}`;
+const portraitSizes = "(max-width: 820px) calc(100vw - 40px), 480px";
 ---
 
 <section id="hero" class="hero on-ink">
@@ -20,16 +21,23 @@ const name = `${t("hero.firstName", locale)} ${t("hero.lastName", locale)}`;
 				<a href="#work" class="btn btn-ghost">{t("hero.viewProjects", locale)}</a>
 			</div>
 		</div>
-		<img
-			class="hero-portrait"
-			src="/portrait-640.webp"
-			srcset="/portrait-640.webp 640w, /portrait-1024.webp 1024w"
-			sizes="(max-width: 820px) calc(100vw - 40px), 480px"
-			width="1024"
-			height="1024"
-			alt={name}
-			fetchpriority="high"
-		/>
+		<picture>
+			<source
+				type="image/avif"
+				srcset="/portrait-640.avif 640w, /portrait-800.avif 800w, /portrait-1024.avif 1024w"
+				sizes={portraitSizes}
+			/>
+			<img
+				class="hero-portrait"
+				src="/portrait-640.webp"
+				srcset="/portrait-640.webp 640w, /portrait-1024.webp 1024w"
+				sizes={portraitSizes}
+				width="1024"
+				height="1024"
+				alt={name}
+				fetchpriority="high"
+			/>
+		</picture>
 	</div>
 </section>
 

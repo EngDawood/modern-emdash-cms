@@ -3,6 +3,7 @@ import { EmDashMCP, handleMcp, handleProtectedResourceMetadata, RESOURCE_METADAT
 
 interface WorkerEnv extends Cloudflare.Env {
 	MCP_OBJECT: DurableObjectNamespace<EmDashMCP>;
+	CF_VERSION_METADATA: WorkerVersionMetadata;
 }
 
 export { PluginBridge } from "@emdash-cms/cloudflare/sandbox";
@@ -37,6 +38,25 @@ async function renderAndStore(
 	// Store without blocking the response to the client.
 	ctx.waitUntil(edgeCache.put(cacheKey, toCache.clone()));
 	return toCache;
+}
+
+// Pages name hashed CSS and JS files that exist only in their own deploy, so each
+// deploy gets its own cache entries. Resized images do not depend on the deploy.
+function getCacheKey(url: URL, env: WorkerEnv): Request {
+	const key = new URL(url);
+	if (url.pathname !== "/_image") {
+		key.searchParams.set("__version", env.CF_VERSION_METADATA.id);
+	}
+	return new Request(key, { method: "GET" });
+}
+
+// The edge copy is refreshed and versioned, but a copy in the visitor's browser is
+// neither: without this, Cloudflare tells browsers to keep pages for 4 hours.
+function forBrowser(response: Response): Response {
+	if (!response.headers.get("Content-Type")?.startsWith("text/html")) return response;
+	const page = new Response(response.body, response);
+	page.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+	return page;
 }
 
 export default {
@@ -78,7 +98,7 @@ export default {
 		const isApiOrAdmin = url.pathname.startsWith("/_emdash/");
 
 		if (isGet && !hasSession && !isApiOrAdmin) {
-			const cacheKey = new Request(url.toString(), { method: "GET" });
+			const cacheKey = getCacheKey(url, env);
 			const cached = await edgeCache.match(cacheKey);
 
 			if (cached) {
@@ -89,11 +109,11 @@ export default {
 				if (Date.now() - renderedAt > FRESH_TTL_MS) {
 					ctx.waitUntil(renderAndStore(request, env, ctx, cacheKey));
 				}
-				return cached;
+				return forBrowser(cached);
 			}
 
 			// Cold cache (first request / after eviction): render and store.
-			return renderAndStore(request, env, ctx, cacheKey);
+			return forBrowser(await renderAndStore(request, env, ctx, cacheKey));
 		}
 
 		return handler.fetch(request, env, ctx);
