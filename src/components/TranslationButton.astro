@@ -1,0 +1,24 @@
+---
+import type { Locale } from "../i18n/utils";
+import type { Alternate } from "../utils/i18n-content";
+
+/** Link to the same entry in the other language. Renders nothing when it has no translation. */
+interface Props {
+	locale: Locale;
+	alternates: Alternate[];
+}
+
+const { locale, alternates } = Astro.props;
+const translation = alternates.find((a) => a.locale !== locale);
+---
+
+{translation && (
+	<a
+		href={`/${translation.locale}${translation.path}`}
+		class="btn btn-ghost"
+		lang={translation.locale}
+		hreflang={translation.locale}
+	>
+		{translation.locale === "ar" ? "العربية" : "English"}
+	</a>
+)}

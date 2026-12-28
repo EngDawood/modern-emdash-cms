@@ -20,6 +20,7 @@ import EntryBody from "./EntryBody.astro";
 import EntryHeader from "./EntryHeader.astro";
 import NewsletterSignup from "./NewsletterSignup.astro";
 import ShareButton from "./ShareButton.astro";
+import TranslationButton from "./TranslationButton.astro";
 import { getReadingTime } from "../utils/reading-time";
 import { indexRow, inReadingOrder, readingOrder } from "../utils/reading-order";
 import { formatDate, formatMinutes, t, type Locale } from "../i18n/utils";
@@ -144,6 +145,7 @@ const tagLabel = (tag: (typeof tags)[number]) => {
 					</div>
 				</div>
 			))}
+			<TranslationButton locale={locale} alternates={alternates} />
 			<ShareButton locale={locale} />
 		</EntryHeader>
 

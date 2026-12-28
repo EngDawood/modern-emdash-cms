@@ -3,8 +3,10 @@ import { getEmDashEntry } from "emdash";
 import EntryBody from "../../../components/EntryBody.astro";
 import EntryHeader from "../../../components/EntryHeader.astro";
 import MarketingBlocks from "../../../components/MarketingBlocks.astro";
+import TranslationButton from "../../../components/TranslationButton.astro";
 import Base from "../../../layouts/Base.astro";
 import { locales, type Locale, defaultLocale } from "../../../i18n/utils";
+import { getContentAlternates } from "../../../utils/i18n-content";
 
 const { locale: localeParam, slug } = Astro.params;
 const locale: Locale = locales.includes(localeParam as Locale)
@@ -26,15 +28,20 @@ if (!page) {
 }
 
 Astro.cache.set(cacheHint);
+
+const alternates = await getContentAlternates("pages", page.data.id, (s) => `/pages/${s}`);
 ---
 
 <Base
 	title={page.data.title}
 	content={{ collection: "pages", id: page.data.id, slug }}
 	locale={locale}
+	alternates={alternates}
 >
 	<article>
-		<EntryHeader title={page.data.title} edit={{ title: page.edit.title, dek: {}, cover: {} }} />
+		<EntryHeader title={page.data.title} edit={{ title: page.edit.title, dek: {}, cover: {} }}>
+			<TranslationButton locale={locale} alternates={alternates} />
+		</EntryHeader>
 		<EntryBody locale={locale}>
 			<MarketingBlocks value={page.data.content || []} />
 		</EntryBody>

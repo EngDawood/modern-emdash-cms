@@ -14,6 +14,7 @@ import EntryHeader from "../../../components/EntryHeader.astro";
 import FontDownloader from "../../../components/FontDownloader.astro";
 import ProjectCard from "../../../components/ProjectCard.astro";
 import ShareButton from "../../../components/ShareButton.astro";
+import TranslationButton from "../../../components/TranslationButton.astro";
 import { locales, type Locale, defaultLocale, t } from "../../../i18n/utils";
 
 // Validate locale
@@ -123,6 +124,7 @@ const contentAfter = markerIndex >= 0 ? contentBlocks!.slice(markerIndex + 1) : 
 			{markerIndex >= 0 && (
 				<a href="#font-downloader" class="btn btn-ghost">{t("fontDownload.kicker", locale)}</a>
 			)}
+			<TranslationButton locale={locale} alternates={alternates} />
 			<ShareButton locale={locale} />
 		</EntryHeader>
 
