@@ -15,7 +15,6 @@ const translation = alternates.find((a) => a.locale !== locale);
 {translation && (
 	<a
 		href={`/${translation.locale}${translation.path}`}
-		class="btn btn-ghost"
 		lang={translation.locale}
 		hreflang={translation.locale}
 	>

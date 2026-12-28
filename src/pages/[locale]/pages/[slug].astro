@@ -3,7 +3,7 @@ import { getEmDashEntry } from "emdash";
 import EntryBody from "../../../components/EntryBody.astro";
 import EntryHeader from "../../../components/EntryHeader.astro";
 import MarketingBlocks from "../../../components/MarketingBlocks.astro";
-import TranslationButton from "../../../components/TranslationButton.astro";
+import TranslationLink from "../../../components/TranslationLink.astro";
 import Base from "../../../layouts/Base.astro";
 import { locales, type Locale, defaultLocale } from "../../../i18n/utils";
 import { getContentAlternates } from "../../../utils/i18n-content";
@@ -40,7 +40,7 @@ const alternates = await getContentAlternates("pages", page.data.id, (s) => `/pa
 >
 	<article>
 		<EntryHeader title={page.data.title} edit={{ title: page.edit.title, dek: {}, cover: {} }}>
-			<TranslationButton locale={locale} alternates={alternates} />
+			<TranslationLink slot="meta" locale={locale} alternates={alternates} />
 		</EntryHeader>
 		<EntryBody locale={locale}>
 			<MarketingBlocks value={page.data.content || []} />
