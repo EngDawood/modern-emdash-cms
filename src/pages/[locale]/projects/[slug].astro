@@ -120,6 +120,9 @@ const contentAfter = markerIndex >= 0 ? contentBlocks!.slice(markerIndex + 1) : 
 					{t("project.viewLive", locale)}<ArrowIcon />
 				</a>
 			)}
+			{markerIndex >= 0 && (
+				<a href="#font-downloader" class="btn btn-ghost">{t("fontDownload.kicker", locale)}</a>
+			)}
 			<ShareButton locale={locale} />
 		</EntryHeader>
 
