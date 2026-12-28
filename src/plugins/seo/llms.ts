@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from "../../site.js";
 import type { PluginContext } from "emdash";
 import { buildPageUrl } from "./urls.js";
 
@@ -79,7 +80,7 @@ export async function generateLlmsTxt(ctx: PluginContext): Promise<string | null
   if (!(await isLlmsTxtEnabled(ctx))) return null;
   if (!ctx.content) return null;
 
-  const siteUrl = ctx.site.url;
+  const siteUrl = SITE_ORIGIN;
   if (!siteUrl) return null;
 
   const { SchemaRegistry, isI18nEnabled, getI18nConfig } = await import("emdash");

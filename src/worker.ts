@@ -1,5 +1,6 @@
 import handler from "@astrojs/cloudflare/entrypoints/server";
 import { EmDashMCP, handleMcp, handleProtectedResourceMetadata, RESOURCE_METADATA_PATH } from "./mcp";
+import { SITE_ORIGIN } from "./site";
 
 interface WorkerEnv extends Cloudflare.Env {
 	MCP_OBJECT: DurableObjectNamespace<EmDashMCP>;
@@ -10,8 +11,9 @@ export { PluginBridge } from "@emdash-cms/cloudflare/sandbox";
 export { EmDashMCP };
 
 const CMS_HOST = "cms.engdawood.com";
-const SITE_ORIGIN = "https://engdawood.com";
-const SITE_HOSTS = new Set(["engdawood.com", "www.engdawood.com"]);
+const WWW_HOST = `www.${new URL(SITE_ORIGIN).hostname}`;
+// engdawood.com keeps serving the site until it is forwarded to the new domain.
+const SITE_HOSTS = new Set(["dwdlab.dev", "engdawood.com", "www.engdawood.com"]);
 const MAGIC_LINK_VERIFY_PATH = "/_emdash/api/auth/magic-link/verify";
 
 // `caches.default` is a Cloudflare Workers runtime API not present on the DOM `CacheStorage` type.
@@ -63,6 +65,10 @@ export default {
 	async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext) {
 		const url = new URL(request.url);
 
+		if (url.hostname === WWW_HOST) {
+			return Response.redirect(`${SITE_ORIGIN}${url.pathname}${url.search}`, 301);
+		}
+
 		// The admin lives on the CMS subdomain; the public site stays on the apex.
 		// Only the admin UI redirects: /_emdash/api/* is still called from public pages.
 		if (url.hostname === CMS_HOST) {
@@ -79,7 +85,7 @@ export default {
 			SITE_HOSTS.has(url.hostname) &&
 			(url.pathname.startsWith("/_emdash/admin") || url.pathname === MAGIC_LINK_VERIFY_PATH)
 		) {
-			// Emails link to siteUrl (the apex). Verifying there would set the session
+			// Emails link to siteUrl (engdawood.com). Verifying there would set the session
 			// cookie on the wrong host, so hand the link to the CMS host unused.
 			return Response.redirect(`https://${CMS_HOST}${url.pathname}${url.search}`, 302);
 		}

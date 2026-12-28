@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from "../../site.js";
 import {
   generateIndexNowKey,
   getIndexNowKeyFileContent,
@@ -95,7 +96,7 @@ export async function handleIndexNowTransition(
   try {
     if (!(await isIndexNowEnabled(ctx))) return;
 
-    const siteUrl = ctx.site.url;
+    const siteUrl = SITE_ORIGIN;
     if (!siteUrl) return;
 
     const url = await urlForContent(event.content, event.collection, siteUrl);

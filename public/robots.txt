@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://engdawood.com/sitemap.xml
-Agentmap: https://engdawood.com/.well-known/ard.json
+Sitemap: https://dwdlab.dev/sitemap.xml
+Agentmap: https://dwdlab.dev/.well-known/ard.json

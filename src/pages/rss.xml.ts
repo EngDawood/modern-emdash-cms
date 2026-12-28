@@ -1,10 +1,11 @@
+import { SITE_ORIGIN } from "../site";
 import type { APIRoute } from "astro";
 import { getSiteSettings } from "emdash";
 import { collectFeedEntries } from "../utils/feed";
 import { listRoutableCollections } from "../utils/routable-collection";
 
 export const GET: APIRoute = async ({ site, url }) => {
-	const siteUrl = site?.toString() || url.origin;
+	const siteUrl = SITE_ORIGIN;
 	const settings = await getSiteSettings();
 	const siteTitle = settings?.title || "Studio";
 	const siteDescription = settings?.tagline || "Design & Development";

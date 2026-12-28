@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from "../site";
 import type { APIRoute } from "astro";
 import { getEmDashCollection } from "emdash";
 import { listRoutableCollections } from "../utils/routable-collection";
@@ -30,8 +31,8 @@ function urlEntry(loc: string, lastmod?: string, alternates?: string): string {
 		.join("\n");
 }
 
-export const GET: APIRoute = async ({ url: reqUrl }) => {
-	const origin = reqUrl.origin;
+export const GET: APIRoute = async () => {
+	const origin = SITE_ORIGIN;
 
 	// Collections added in the admin are served by the catch-all routes at
 	// /{locale}/{collection-slug}/…, so list them too, plus their listing page.

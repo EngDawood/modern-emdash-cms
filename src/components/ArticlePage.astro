@@ -1,4 +1,5 @@
 ---
+import { SITE_ORIGIN } from "../site";
 import {
 	getEmDashCollection,
 	getEntryTerms,
@@ -80,7 +81,7 @@ const featuredImageUrl = getImageUrl(post.data.featured_image);
 
 const seo = getSeoMeta(post, {
 	siteTitle,
-	siteUrl: Astro.url.origin,
+	siteUrl: SITE_ORIGIN,
 	path: `/${locale}/${section}/${slug}`,
 	defaultOgImage: featuredImageUrl,
 });

@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from "../../site";
 import type { APIRoute } from "astro";
 import { getSiteSettings } from "emdash";
 import { collectFeedEntries } from "../../utils/feed";
@@ -11,7 +12,7 @@ export const GET: APIRoute = async ({ site, url, params }) => {
 		return new Response("Not found", { status: 404 });
 	}
 
-	const siteUrl = site?.toString() || url.origin;
+	const siteUrl = SITE_ORIGIN;
 	const settings = await getSiteSettings();
 	const siteTitle = settings?.title || "Studio";
 

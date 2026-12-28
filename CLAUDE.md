@@ -32,14 +32,15 @@ Cloudflare Worker (src/worker.ts)
 
 ### Domains
 
-One Worker serves two hosts:
+One Worker serves these hosts:
 
-- **`engdawood.com`** (+ `www`) — public site.
+- **`dwdlab.dev`** — public site. Canonical links, sitemap, feeds and SEO data always use it (`SITE_ORIGIN` in `src/site.ts`). `www.dwdlab.dev` redirects to it.
+- **`engdawood.com`** (+ `www`) — the old address, still serving the same site.
 - **`cms.engdawood.com`** — admin at `https://cms.engdawood.com/_emdash/admin`.
 
-`src/worker.ts` redirects `/_emdash/admin*` on the apex hosts to the CMS host, and on the CMS host sends `/` to the admin and every non-CMS path back to the apex. `/_emdash/*` (incl. `/_emdash/api/*`, which public pages call), `/mcp` and `/.well-known/*` work on both hosts. `localhost` and `workers.dev` are not redirected.
+`src/worker.ts` redirects `/_emdash/admin*` on the public hosts to the CMS host, and on the CMS host sends `/` to the admin and every non-CMS path back to the apex. `/_emdash/*` (incl. `/_emdash/api/*`, which public pages call), `/mcp` and `/.well-known/*` work on both hosts. `localhost` and `workers.dev` are not redirected.
 
-`astro.config.mjs` pins `siteUrl: "https://engdawood.com"` and `allowedOrigins: ["https://cms.engdawood.com"]`, so the passkey rpId stays `engdawood.com` and passkeys work on both hosts. Do not change `siteUrl` to the CMS host: it also drives sitemaps, canonicals, hreflang and emails. Session cookies are per host, so admin sessions live on the CMS host only. Both wrangler configs list all three custom domains.
+`astro.config.mjs` pins `siteUrl: "https://engdawood.com"` and `allowedOrigins: ["https://cms.engdawood.com"]`, so the passkey rpId stays `engdawood.com` and passkeys work on both hosts. Do not change `siteUrl` to the CMS host: it also drives emails. Do not change it to `dwdlab.dev` either while the admin is on `cms.engdawood.com`. Session cookies are per host, so admin sessions live on the CMS host only. Both wrangler configs list all the custom domains.
 
 ### i18n Routing
 

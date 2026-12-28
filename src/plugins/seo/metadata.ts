@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from "../../site.js";
 import type { PageMetadataEvent, PageMetadataContribution, PluginContext } from "emdash";
 import { loadSettings } from "./settings.js";
 import { generateOgTitle } from "./titles.js";
@@ -19,7 +20,7 @@ export async function metadataHandler(
 ): Promise<PageMetadataContribution[]> {
   const { page } = event;
   const settings = await loadSettings(ctx.kv);
-  const siteUrl = ctx.site.url;
+  const siteUrl = SITE_ORIGIN;
   const siteName = page.siteName || ctx.site.name;
   const locale = page.locale || ctx.site.locale || "en";
 

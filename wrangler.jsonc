@@ -19,6 +19,14 @@
 	],
 	"routes": [
 		{
+			"pattern": "dwdlab.dev",
+			"custom_domain": true
+		},
+		{
+			"pattern": "www.dwdlab.dev",
+			"custom_domain": true
+		},
+		{
 			"pattern": "engdawood.com",
 			"custom_domain": true
 		},

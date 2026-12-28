@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from "../../../site.js";
 import type { PluginContext } from "emdash";
 import { buildPageUrl } from "../urls.js";
 
@@ -31,7 +32,7 @@ export interface SchemaMapEntry {
  */
 export async function listSchemaEntries(ctx: PluginContext): Promise<SchemaMapEntry[]> {
   if (!ctx.content) return [];
-  const siteUrl = ctx.site.url;
+  const siteUrl = SITE_ORIGIN;
   if (!siteUrl) return [];
 
   const { SchemaRegistry, isI18nEnabled, getI18nConfig } = await import("emdash");

@@ -1,4 +1,5 @@
 ---
+import { SITE_ORIGIN } from "../site";
 import { Font } from "astro:assets";
 import { getSiteSettings, getWidgetArea, getMenu } from "emdash";
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
@@ -75,7 +76,7 @@ const isLoggedIn = !!Astro.locals.user;
 // Canonical ignores the query string: tag filters like `/ar/projects?tag=ai`
 // are views of one page, and self-canonicalizing each one turns every filter
 // combination into its own indexable near-duplicate.
-const canonicalUrl = canonical ?? `${Astro.url.origin}${Astro.url.pathname}`;
+const canonicalUrl = canonical ?? `${SITE_ORIGIN}${Astro.url.pathname}`;
 
 const pageCtx = createPublicPageContext({
 	// Astro i18n routing is not configured, so `Astro.currentLocale` is
@@ -107,7 +108,7 @@ const alternateLinks = (
 	alternates ?? locales.map((loc) => ({ locale: loc, path: pathWithoutLocale }))
 ).map((alt) => ({
 	locale: alt.locale,
-	href: `${Astro.url.origin}${localePath(alt.locale, alt.path)}`,
+	href: `${SITE_ORIGIN}${localePath(alt.locale, alt.path)}`,
 }));
 
 // A single-locale page has no alternates to declare. Emitting a self-only
@@ -142,7 +143,7 @@ const websiteSchema = {
 	"@context": "https://schema.org",
 	"@type": "WebSite",
 	name: siteTitle,
-	url: Astro.url.origin,
+	url: SITE_ORIGIN,
 };
 const articleSchema =
 	type === "article" && publishedTime

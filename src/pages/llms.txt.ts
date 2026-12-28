@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from "../site";
 import type { APIRoute } from "astro";
 import { getEmDashCollection, getSiteSettings } from "emdash";
 import { buildLlmsTxt, type LlmsTxtEntry } from "../plugins/seo/llms";
@@ -57,7 +58,7 @@ export const GET: APIRoute = async ({ url }) => {
 			const slug = data.slug || item.id;
 			list.push({
 				title: data.title || slug,
-				url: `${url.origin}/${locale}${section.basePath}/${slug}`,
+				url: `${SITE_ORIGIN}/${locale}${section.basePath}/${slug}`,
 				description: data.excerpt ?? data.summary ?? undefined,
 			});
 		}
