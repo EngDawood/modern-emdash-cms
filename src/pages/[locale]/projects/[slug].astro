@@ -14,6 +14,7 @@ import EntryHeader from "../../../components/EntryHeader.astro";
 import FontDownloader from "../../../components/FontDownloader.astro";
 import ProjectCard from "../../../components/ProjectCard.astro";
 import ShareButton from "../../../components/ShareButton.astro";
+import TranslationLink from "../../../components/TranslationLink.astro";
 import { locales, type Locale, defaultLocale, t } from "../../../i18n/utils";
 
 // Validate locale
@@ -114,11 +115,15 @@ const contentAfter = markerIndex >= 0 ? contentBlocks!.slice(markerIndex + 1) : 
 				<a href={`/${locale}/projects`}>{t("nav.projects", locale)}</a>
 				{project.data.year && <span {...project.edit.year}>{project.data.year}</span>}
 				{project.data.client && <span {...project.edit.client}>{project.data.client}</span>}
+				<TranslationLink locale={locale} alternates={alternates} />
 			</Fragment>
 			{project.data.url && (
 				<a href={project.data.url} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
 					{t("project.viewLive", locale)}<ArrowIcon />
 				</a>
+			)}
+			{markerIndex >= 0 && (
+				<a href="#font-downloader" class="btn btn-ghost">{t("fontDownload.kicker", locale)}</a>
 			)}
 			<ShareButton locale={locale} />
 		</EntryHeader>

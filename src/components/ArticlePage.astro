@@ -20,6 +20,7 @@ import EntryBody from "./EntryBody.astro";
 import EntryHeader from "./EntryHeader.astro";
 import NewsletterSignup from "./NewsletterSignup.astro";
 import ShareButton from "./ShareButton.astro";
+import TranslationLink from "./TranslationLink.astro";
 import { getReadingTime } from "../utils/reading-time";
 import { indexRow, inReadingOrder, readingOrder } from "../utils/reading-order";
 import { formatDate, formatMinutes, t, type Locale } from "../i18n/utils";
@@ -132,6 +133,7 @@ const tagLabel = (tag: (typeof tags)[number]) => {
 				{showUpdated && (
 					<span>{t("writing.updated", locale)}: <time datetime={post.data.updatedAt.toISOString()}><bdi>{updatedDate}</bdi></time></span>
 				)}
+				<TranslationLink locale={locale} alternates={alternates} />
 			</Fragment>
 			{bylines.map(({ byline, roleLabel }) => (
 				<div class="byline">
