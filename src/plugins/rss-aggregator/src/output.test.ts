@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildPublishPayload, DEFAULT_FIELD_MAP } from "./output.js";
+import { buildPublishPayload, DEFAULT_FIELD_MAP, unassignableCategories } from "./output.js";
 import type { Source, FeedItem, OutputProfile } from "./types.js";
 
 /**
@@ -145,5 +145,29 @@ describe("buildPublishPayload", () => {
 		const payload = buildPublishPayload({ source, item, profile: profile({ fieldMap: {} }) });
 
 		expect(Object.keys(DEFAULT_FIELD_MAP).every((k) => k in payload)).toBe(true);
+	});
+});
+
+describe("unassignableCategories", () => {
+	it("combines profile defaults with feed categories, trimmed and deduped", () => {
+		const withCats = { ...item, categories: [" Yemen ", "jobs", "YEMEN", ""] } as FeedItem;
+		expect(
+			unassignableCategories(profile({ defaultCategories: ["news", "Jobs"] }), withCats),
+		).toEqual(["news", "Jobs", "Yemen"]);
+	});
+
+	it("excludes feed categories when mapping is switched off", () => {
+		const withCats = { ...item, categories: ["yemen"] } as FeedItem;
+		expect(
+			unassignableCategories(
+				profile({ defaultCategories: ["news"], mapFeedCategories: false }),
+				withCats,
+			),
+		).toEqual(["news"]);
+	});
+
+	it("is empty when nothing is configured and the item has no categories", () => {
+		expect(unassignableCategories(profile({}), item)).toEqual([]);
+		expect(unassignableCategories(profile({ defaultCategories: [" ", ""] }), item)).toEqual([]);
 	});
 });

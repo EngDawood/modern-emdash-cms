@@ -170,20 +170,48 @@ function resolveFieldToken(
 }
 
 /**
- * Categories are configurable on a profile but cannot be written from here:
- * `ctx.taxonomies` is read-only and `ctx.content.create` has no term handling.
- * Say so once per isolate rather than dropping them in silence.
+ * Pure: the categories a publish would assign if it could — the profile's
+ * defaults plus, unless mapping is switched off, the item's feed categories.
+ * Trimmed, blanks dropped, duplicates removed case-insensitively (slugs are
+ * case-insensitive), first spelling kept.
  */
-let categoryNoticeLogged = false;
+export function unassignableCategories(profile: OutputProfile, item: FeedItem): string[] {
+	const wanted = [...(profile.defaultCategories ?? [])];
+	if (profile.mapFeedCategories !== false) wanted.push(...(item.categories ?? []));
 
-function noteUnassignableCategories(ctx: PluginContext, profile: OutputProfile): void {
-	if (categoryNoticeLogged) return;
-	const wanted = (profile.defaultCategories?.length ?? 0) > 0 || profile.mapFeedCategories !== false;
-	if (!wanted) return;
-	categoryNoticeLogged = true;
-	ctx.log.info(
-		"Categories are configured on an output profile but cannot be assigned: EmDash exposes no plugin-facing taxonomy write API. Published entries will have no terms.",
-		{ profile: profile.name, collection: profile.collection },
+	const seen = new Set<string>();
+	const categories: string[] = [];
+	for (const raw of wanted) {
+		const category = raw.trim();
+		if (!category) continue;
+		const key = category.toLowerCase();
+		if (seen.has(key)) continue;
+		seen.add(key);
+		categories.push(category);
+	}
+	return categories;
+}
+
+/**
+ * Categories are configurable on a profile but cannot be written from here:
+ * this plugin's native-format context has no taxonomy access and
+ * `ctx.content.create` has no term handling. Warn — naming the categories
+ * being dropped — once per profile/collection/category-set per isolate,
+ * rather than dropping them in silence or warning when nothing was wanted.
+ */
+const categoryNoticesLogged = new Set<string>();
+
+function noteUnassignableCategories(ctx: PluginContext, profile: OutputProfile, item: FeedItem): void {
+	const categories = unassignableCategories(profile, item);
+	if (categories.length === 0) return;
+
+	const key = [profile.name, profile.collection, categories.join(",")].join("\0");
+	if (categoryNoticesLogged.has(key)) return;
+	categoryNoticesLogged.add(key);
+
+	ctx.log.warn(
+		"Categories are configured but cannot be assigned: EmDash exposes no taxonomy write API to this plugin. Published entries will have no terms.",
+		{ profile: profile.name, collection: profile.collection, categories },
 	);
 }
 
@@ -278,7 +306,7 @@ export async function publishItem(
 			return { action: "skipped", error: "no content write access" };
 		}
 
-		noteUnassignableCategories(ctx, profile);
+		noteUnassignableCategories(ctx, profile, item);
 
 		// ── Create or update ──────────────────────────────────────────────
 		const written = await writeContentEntry(ctx, profile.collection, payload, existingContentId);
