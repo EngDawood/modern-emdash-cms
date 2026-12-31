@@ -27,6 +27,9 @@ declare module "emdash" {
 		| "read:media"
 		| "write:media"
 		| "network:fetch"
+		// Current (non-legacy) name; emdash 1.4.0 gates ctx.taxonomies on it
+		// and it implies "taxonomies:read".
+		| "taxonomies:write"
 		| "read:users"
 		| "email:send"
 		| "email:provide"
@@ -121,6 +124,8 @@ declare module "emdash" {
 		kv: KVAccess;
 		log: LogAccess;
 		content?: ContentAccess;
+		/** Taxonomy access — only if a taxonomy capability is declared. */
+		taxonomies?: TaxonomyAccess;
 		media?: MediaAccess;
 		http?: HttpAccess;
 		users?: UserAccess;
@@ -130,6 +135,56 @@ declare module "emdash" {
 		site: SiteInfo;
 		/** URL helper — generates absolute URLs from paths. Always available. */
 		url(path: string): string;
+	}
+
+	// ── Taxonomies (mirrors emdash 1.4.0 TaxonomyAccessWithWrite) ──────
+	export interface TaxonomyDefInfo {
+		name: string;
+		label: string;
+		labelSingular: string | null;
+		hierarchical: boolean;
+		/** Collections this taxonomy is attached to (e.g. ["posts"]). */
+		collections: string[];
+		locale: string;
+	}
+
+	export interface TaxonomyTermInfo {
+		id: string;
+		taxonomy: string;
+		slug: string;
+		label: string;
+		parentId: string | null;
+		data: Record<string, unknown> | null;
+		locale: string;
+		translationGroup: string | null;
+	}
+
+	export interface TaxonomyAccess {
+		getAll(options?: { locale?: string }): Promise<TaxonomyDefInfo[]>;
+		getTerms(taxonomy: string, options?: { locale?: string }): Promise<TaxonomyTermInfo[]>;
+		getEntryTerms(
+			collection: string,
+			entryId: string,
+			options?: { locale?: string; taxonomy?: string },
+		): Promise<TaxonomyTermInfo[]>;
+		/** Present only with "taxonomies:write". */
+		createTerm?(
+			taxonomy: string,
+			input: { label: string; slug?: string },
+		): Promise<TaxonomyTermInfo>;
+		/** Idempotent set delta; present only with "taxonomies:write". */
+		addEntryTerms?(
+			collection: string,
+			entryId: string,
+			taxonomy: string,
+			termIds: string[],
+		): Promise<TaxonomyTermInfo[]>;
+		removeEntryTerms?(
+			collection: string,
+			entryId: string,
+			taxonomy: string,
+			termIds: string[],
+		): Promise<TaxonomyTermInfo[]>;
 	}
 
 	export interface SiteInfo {

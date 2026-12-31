@@ -29,6 +29,8 @@ export function createPlugin() {
 			"read:media",
 			"write:media",
 			"network:fetch",
+			// Assign real category terms on publish (implies taxonomies:read).
+			"taxonomies:write",
 		],
 		allowedHosts: ["*"],
 
