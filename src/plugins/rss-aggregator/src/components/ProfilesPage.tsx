@@ -257,10 +257,10 @@ export const ProfilesPage: React.FC = () => {
 								placeholder={"content = body\nexcerpt = excerpt"}
 								description={`Every field named here is written as a column on the target collection, so each must exist on it. Tokens: ${FIELD_TOKENS.join(", ")}. Leave empty for "content = body, excerpt = excerpt". title, slug, status, publishedAt and seo are always written.`}
 							/>
-							<Alert variant="warning" title="Categories are not assigned yet">
-								EmDash gives plugins read-only taxonomy access, so the two settings below are
-								stored but never applied — published entries get no terms. Assign them in the
-								CMS for now.
+							<Alert variant="warning" title="Categories resolve against existing terms">
+								On publish, the settings below are matched to existing terms of the
+								“category” taxonomy (by ID, slug, or label) and assigned. Terms are never
+								auto-created — a category with no matching term is skipped and logged.
 							</Alert>
 							<Input
 								label="Default Categories (comma-separated IDs or slugs)"

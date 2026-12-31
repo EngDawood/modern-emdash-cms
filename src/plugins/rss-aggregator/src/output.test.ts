@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { buildPublishPayload, DEFAULT_FIELD_MAP, unassignableCategories } from "./output.js";
+import {
+	assignCategories,
+	buildPublishPayload,
+	DEFAULT_FIELD_MAP,
+	unassignableCategories,
+} from "./output.js";
 import type { Source, FeedItem, OutputProfile } from "./types.js";
 
 /**
@@ -169,5 +174,118 @@ describe("unassignableCategories", () => {
 	it("is empty when nothing is configured and the item has no categories", () => {
 		expect(unassignableCategories(profile({}), item)).toEqual([]);
 		expect(unassignableCategories(profile({ defaultCategories: [" ", ""] }), item)).toEqual([]);
+	});
+});
+
+describe("assignCategories", () => {
+	const terms = [
+		{ id: "term_news", slug: "news", label: "News" },
+		{ id: "term_web", slug: "web-design", label: "Web Design" },
+	];
+
+	function ctxWith(overrides: Record<string, unknown> = {}) {
+		const calls: unknown[][] = [];
+		const warnings: unknown[][] = [];
+		const ctx = {
+			log: {
+				warn: (...args: unknown[]) => warnings.push(args),
+				info: () => {},
+				error: () => {},
+				debug: () => {},
+			},
+			taxonomies: {
+				getAll: async () => [{ name: "category", collections: ["posts", "projects"] }],
+				getTerms: async () => terms,
+				addEntryTerms: async (...args: unknown[]) => {
+					calls.push(args);
+					return terms;
+				},
+				...overrides,
+			},
+		};
+		return { ctx: ctx as never, calls, warnings };
+	}
+
+	it("resolves defaults + feed categories by slug/label and assigns term ids", async () => {
+		const { ctx, calls } = ctxWith();
+		const withCats = { ...item, categories: ["Web Design"] } as FeedItem;
+		const result = await assignCategories(
+			ctx,
+			profile({ defaultCategories: ["NEWS"] }),
+			withCats,
+			"entry_1",
+		);
+		expect(result).toEqual({ assigned: ["NEWS", "Web Design"], unresolved: [] });
+		expect(calls).toEqual([["posts", "entry_1", "category", ["term_news", "term_web"]]]);
+	});
+
+	it("assigns nothing when mapping is off and no defaults are set", async () => {
+		const { ctx, calls } = ctxWith();
+		const withCats = { ...item, categories: ["news"] } as FeedItem;
+		const result = await assignCategories(
+			ctx,
+			profile({ mapFeedCategories: false }),
+			withCats,
+			"entry_1",
+		);
+		expect(result).toEqual({ assigned: [], unresolved: [] });
+		expect(calls).toEqual([]);
+	});
+
+	it("warns naming unresolvable categories but still assigns the rest", async () => {
+		const { ctx, calls, warnings } = ctxWith();
+		const result = await assignCategories(
+			ctx,
+			profile({ defaultCategories: ["news", "no-such-term"] }),
+			item,
+			"entry_1",
+		);
+		expect(result).toEqual({ assigned: ["news"], unresolved: ["no-such-term"] });
+		expect(calls).toEqual([["posts", "entry_1", "category", ["term_news"]]]);
+		expect(JSON.stringify(warnings)).toContain("no-such-term");
+	});
+
+	it("falls back to a warning when taxonomy write access is unavailable", async () => {
+		const warnings: unknown[][] = [];
+		const ctx = {
+			log: { warn: (...args: unknown[]) => warnings.push(args) },
+		} as never;
+		const result = await assignCategories(
+			ctx,
+			profile({ defaultCategories: ["news"] }),
+			item,
+			"entry_1",
+		);
+		expect(result).toEqual({ assigned: [], unresolved: ["news"] });
+		expect(JSON.stringify(warnings)).toContain("news");
+	});
+
+	it("warns and assigns nothing when category is not attached to the collection", async () => {
+		const { ctx, calls, warnings } = ctxWith();
+		const result = await assignCategories(
+			ctx,
+			profile({ collection: "jobs", defaultCategories: ["news"] }),
+			item,
+			"entry_1",
+		);
+		expect(result).toEqual({ assigned: [], unresolved: ["news"] });
+		expect(calls).toEqual([]);
+		expect(JSON.stringify(warnings)).toContain("jobs");
+	});
+
+	it("never throws when assignment itself fails", async () => {
+		const { ctx, warnings } = ctxWith({
+			addEntryTerms: async () => {
+				throw new Error("boom");
+			},
+		});
+		const result = await assignCategories(
+			ctx,
+			profile({ defaultCategories: ["news"] }),
+			item,
+			"entry_1",
+		);
+		expect(result).toEqual({ assigned: [], unresolved: ["news"] });
+		expect(JSON.stringify(warnings)).toContain("boom");
 	});
 });

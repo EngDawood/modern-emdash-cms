@@ -170,10 +170,11 @@ function resolveFieldToken(
 }
 
 /**
- * Pure: the categories a publish would assign if it could — the profile's
- * defaults plus, unless mapping is switched off, the item's feed categories.
+ * Pure: the categories a publish wants to assign — the profile's defaults
+ * plus, unless mapping is switched off, the item's feed categories.
  * Trimmed, blanks dropped, duplicates removed case-insensitively (slugs are
  * case-insensitive), first spelling kept.
+ * (Name kept from when these could not be assigned at all.)
  */
 export function unassignableCategories(profile: OutputProfile, item: FeedItem): string[] {
 	const wanted = [...(profile.defaultCategories ?? [])];
@@ -192,27 +193,101 @@ export function unassignableCategories(profile: OutputProfile, item: FeedItem): 
 	return categories;
 }
 
+/** Taxonomy the profile's categories resolve against (seed: "category"). */
+export const CATEGORY_TAXONOMY = "category";
+
+export interface AssignCategoriesResult {
+	/** Wanted categories that resolved to a term and were assigned. */
+	assigned: string[];
+	/** Wanted categories that could not be assigned (warned, never silent). */
+	unresolved: string[];
+}
+
 /**
- * Categories are configurable on a profile but cannot be written from here:
- * this plugin's native-format context has no taxonomy access and
- * `ctx.content.create` has no term handling. Warn — naming the categories
- * being dropped — once per profile/collection/category-set per isolate,
- * rather than dropping them in silence or warning when nothing was wanted.
+ * Assign the profile's categories to a published entry as real taxonomy
+ * terms, via `ctx.taxonomies.addEntryTerms` (capability `taxonomies:write`,
+ * present in emdash 1.4.0; assignment is an idempotent set delta, so
+ * re-publishing an entry preserves terms assigned by hand).
+ *
+ * Resolution is lookup-only: a wanted category matches an existing term by
+ * id, slug (or slugified spelling), or label, case-insensitively. Missing
+ * terms are NOT created — feed categories are untrusted input and there is
+ * no profile opt-in for term creation yet — they are warned about by name.
+ * Never throws: a taxonomy failure must not lose the published entry.
  */
-const categoryNoticesLogged = new Set<string>();
+export async function assignCategories(
+	ctx: PluginContext,
+	profile: OutputProfile,
+	item: FeedItem,
+	contentId: string,
+): Promise<AssignCategoriesResult> {
+	const wanted = unassignableCategories(profile, item);
+	if (wanted.length === 0) return { assigned: [], unresolved: [] };
 
-function noteUnassignableCategories(ctx: PluginContext, profile: OutputProfile, item: FeedItem): void {
-	const categories = unassignableCategories(profile, item);
-	if (categories.length === 0) return;
+	const taxonomies = ctx.taxonomies;
+	if (!taxonomies?.getTerms || !taxonomies.addEntryTerms) {
+		ctx.log.warn(
+			"Categories are configured but cannot be assigned: no taxonomy write access (taxonomies:write not granted). Published entry will have no terms.",
+			{ profile: profile.name, collection: profile.collection, categories: wanted },
+		);
+		return { assigned: [], unresolved: wanted };
+	}
 
-	const key = [profile.name, profile.collection, categories.join(",")].join("\0");
-	if (categoryNoticesLogged.has(key)) return;
-	categoryNoticesLogged.add(key);
+	try {
+		const defs = await taxonomies.getAll();
+		const def = defs.find((d) => d.name === CATEGORY_TAXONOMY);
+		if (!def || !def.collections.includes(profile.collection)) {
+			ctx.log.warn(
+				`Categories are configured but the "${CATEGORY_TAXONOMY}" taxonomy is not attached to this collection. Published entry will have no terms.`,
+				{ profile: profile.name, collection: profile.collection, categories: wanted },
+			);
+			return { assigned: [], unresolved: wanted };
+		}
 
-	ctx.log.warn(
-		"Categories are configured but cannot be assigned: EmDash exposes no taxonomy write API to this plugin. Published entries will have no terms.",
-		{ profile: profile.name, collection: profile.collection, categories },
-	);
+		const terms = await taxonomies.getTerms(CATEGORY_TAXONOMY);
+		const byKey = new Map<string, string>();
+		for (const term of terms) {
+			byKey.set(term.id, term.id);
+			byKey.set(term.slug.toLowerCase(), term.id);
+			byKey.set(term.label.toLowerCase(), term.id);
+		}
+
+		const assigned: string[] = [];
+		const unresolved: string[] = [];
+		const termIds: string[] = [];
+		for (const category of wanted) {
+			const termId =
+				byKey.get(category) ??
+				byKey.get(category.toLowerCase()) ??
+				byKey.get(slugify(category));
+			if (termId) {
+				assigned.push(category);
+				if (!termIds.includes(termId)) termIds.push(termId);
+			} else {
+				unresolved.push(category);
+			}
+		}
+
+		if (unresolved.length > 0) {
+			ctx.log.warn(
+				"Some configured categories match no existing taxonomy term and were not assigned (terms are not auto-created).",
+				{ profile: profile.name, collection: profile.collection, categories: unresolved },
+			);
+		}
+		if (termIds.length === 0) return { assigned: [], unresolved };
+
+		await taxonomies.addEntryTerms(profile.collection, contentId, CATEGORY_TAXONOMY, termIds);
+		return { assigned, unresolved };
+	} catch (err) {
+		ctx.log.warn("Failed to assign categories; entry stays published without terms", {
+			profile: profile.name,
+			collection: profile.collection,
+			contentId,
+			categories: wanted,
+			error: String(err),
+		});
+		return { assigned: [], unresolved: wanted };
+	}
 }
 
 /**
@@ -306,12 +381,13 @@ export async function publishItem(
 			return { action: "skipped", error: "no content write access" };
 		}
 
-		noteUnassignableCategories(ctx, profile, item);
-
 		// ── Create or update ──────────────────────────────────────────────
 		const written = await writeContentEntry(ctx, profile.collection, payload, existingContentId);
 		const contentId = written.contentId;
 		const action: "created" | "updated" = written.created ? "created" : "updated";
+
+		// ── Categories → real taxonomy terms (never loses the entry) ─────
+		if (contentId) await assignCategories(ctx, profile, item, contentId);
 
 		if (contentId && profile.status === "published" && (ctx.content as any).publish) {
 			try {

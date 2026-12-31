@@ -49,6 +49,8 @@ export function rssAggregatorPlugin(options: RssAggregatorOptions = {}): PluginD
 			"read:media",
 			"write:media",
 			"network:fetch",
+			// Assign real category terms on publish (implies taxonomies:read).
+			"taxonomies:write",
 		],
 		allowedHosts: ["*"],
 		// The descriptor declares single-field indexes only — the descriptor
